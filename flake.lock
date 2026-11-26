@@ -370,7 +370,29 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-master": "nixpkgs-master",
         "private": "private",
+        "spatial-audio-linux": "spatial-audio-linux",
         "uu-remote-linux": "uu-remote-linux"
+      }
+    },
+    "spatial-audio-linux": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795718405,
+        "narHash": "sha256-0mBWcIVYPyu1wkAdVz2nqm9U/lbeJ3UlYHpo7BtoJdo=",
+        "owner": "xkeyC",
+        "repo": "SpatialAudioLinux",
+        "rev": "4d551c5c489c16484accc3a157e72b7dc89e75e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xkeyC",
+        "repo": "SpatialAudioLinux",
+        "rev": "4d551c5c489c16484accc3a157e72b7dc89e75e2",
+        "type": "github"
       }
     },
     "systems": {

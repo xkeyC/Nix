@@ -71,6 +71,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # SpatialAudioLinux：耳机头部追踪空间音频（Android Head Tracker HID + PipeWire），打包和 NixOS 模块在它自己的 flake 里。
+    # 升级：修改 url 里的提交号，再执行 `nix flake update spatial-audio-linux`。
+    spatial-audio-linux = {
+      url = "github:xkeyC/SpatialAudioLinux/4d551c5c489c16484accc3a157e72b7dc89e75e2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # uu-remote-linux（非官方 UU 远程被控端）：用上游自带的 Nix 打包和 NixOS 模块，本地补丁在 nixos/uu-remote.nix 叠加。
     # 锁定在发布 tag v0.2.64。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
     uu-remote-linux = {

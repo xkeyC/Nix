@@ -371,7 +371,8 @@
         "nixpkgs-master": "nixpkgs-master",
         "private": "private",
         "spatial-audio-linux": "spatial-audio-linux",
-        "uu-remote-linux": "uu-remote-linux"
+        "uu-remote-linux": "uu-remote-linux",
+        "wowtype": "wowtype"
       }
     },
     "spatial-audio-linux": {
@@ -451,6 +452,27 @@
         "owner": "VallierDev",
         "repo": "uu-remote-linux",
         "rev": "9708f7556a2ac8c159c1800411b259e4e66e1fb6",
+        "type": "github"
+      }
+    },
+    "wowtype": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795628263,
+        "narHash": "sha256-XARDMPlHIcGguuZ2yMhTyvrvX+3Rq+/pCj1c5RCFKw4=",
+        "owner": "Gloridust",
+        "repo": "WowType",
+        "rev": "af506728714377b6c416045dc5baf06fadeb8014",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gloridust",
+        "repo": "WowType",
+        "rev": "af506728714377b6c416045dc5baf06fadeb8014",
         "type": "github"
       }
     }

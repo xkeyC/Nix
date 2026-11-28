@@ -85,6 +85,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # WowType：fcitx5 拼音输入法（整句、纠错、学习），用上游 flake 的 nix/package.nix；
+    # nixos/input-method.nix 里编译掉语音输入。锁定在发布 tag v0.7.14。
+    # 升级：修改 url 里的提交号（release 分支或 tag），再执行 `nix flake update wowtype`。
+    wowtype = {
+      url = "github:Gloridust/WowType/af506728714377b6c416045dc5baf06fadeb8014";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # 隐私配置（密码哈希、邮箱等），目录本身被 .gitignore 忽略；模板见 private.example/。
     # 用 path: 输入是因为 git flake 看不到被忽略的文件。修改 private/ 后执行：
     #   nix flake update private

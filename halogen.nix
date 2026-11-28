@@ -48,8 +48,10 @@ in
       HALOGEN_KV_POOL_POSITIONS = "786432";
       HALOGEN_CACHE_DIR = "/cache";
       HALOGEN_CACHE_DISK_GIB = "128";
-      # 请求没指定时的思考档位。模板默认 xhigh（想得很久）；medium 实测 99k 首个答案只比关思考晚约 3 s。
-      HALOGEN_REASONING_EFFORT = "medium";
+      # 请求没指定时的思考档位（模板只有 low / medium / xhigh，默认 xhigh，想得很久）。
+      # 2026-11-29 起 low；AstrBot 的 Codex 自己带 medium，不受影响。关思考：请求带
+      # reasoning_effort "none" 或 chat_template_kwargs.enable_thinking=false。
+      HALOGEN_REASONING_EFFORT = "low";
       # 采样默认值：Qwen 官方模型卡（huggingface.co/Qwen/Qwen3.8-Flash-Next，Best Practices）思考模式的设置，
       # 与 tokenizer 自带的 generation_config.json 相同。只填请求没带的字段；不设时 halogen 默认贪心（temperature 0）。
       # 卡上其余三项 min_p 0、presence_penalty 0、repetition_penalty 1.0 正是 halogen 的默认值，不用设。

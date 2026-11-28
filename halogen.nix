@@ -54,6 +54,10 @@ in
       # 与 tokenizer 自带的 generation_config.json 相同。只填请求没带的字段；不设时 halogen 默认贪心（temperature 0）。
       # 卡上其余三项 min_p 0、presence_penalty 0、repetition_penalty 1.0 正是 halogen 的默认值，不用设。
       # 关思考（instruct）时卡上推荐 0.7 / 0.8 / 20 + presence_penalty 1.5，服务端分不出来，需要的客户端自己带。
+      # 请求没带 max_tokens 时的输出上限（含思考）。默认 8192；16384 是 halogen 文档建议的一档：
+      # 每个请求接纳时按"prompt + 上限"预留 KV，4 路最多多占约 3.3 万位置（池子的 4%）。
+      # 2026-11-29 前 3 天 2223 个请求里正好用满 8192 的只有 5 个（4 个是检测工具）。
+      HALOGEN_MAX_TOKENS_DEFAULT = "16384";
       HALOGEN_TEMPERATURE = "1.0";
       HALOGEN_TOP_P = "0.95";
       HALOGEN_TOP_K = "20";

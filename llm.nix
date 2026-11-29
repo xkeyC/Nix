@@ -66,15 +66,15 @@ in
     # halogen 现在是 rootful 服务且 cap-drop all（容器里的 root 没有 DAC_OVERRIDE），目录必须归 root，
     # 否则 SSD 缓存层 Permission denied 直接关闭。
     "d /srv/cache/halogen 0700 root root -"
-    "d /srv/cache/gufo 0755 xkeyc users -"
+    # /srv/cache/gufo 的属主见 gufo.nix（gufo 用户，0700）。
     # tmpfiles 先建目录再设属性，子目录不会从父目录继承，所以逐个设置。
     "h /srv/cache/halogen - - - - +C"
     "h /srv/cache/gufo - - - - +C"
     "d /srv/cache/halogen-work 0755 xkeyc users -"
   ];
 
-  # halogen 常驻服务见 halogen.nix（podman-halogen.service，开机自启）。gufo-serve 手动起：
-  #   systemctl stop podman-halogen; systemd-run --user --unit=gufo gufo-serve   （两者内存装不下同时跑）
+  # 常驻服务：halogen.nix（podman-halogen）和 gufo.nix（gufo），都占 :8731，local.llmEngine 决定开机起哪个。
+  # gufo-serve 只用于手动试验（:8080，官方未去拒答的模型），同样不能和常驻服务同时跑。
   #
   # 动态上下文：上下文设成原生 262,144，它只是「单个请求的上限」，内存按实际用量占：
   #   halogen：KV 池 786,432 个位置（约 28 KiB/个，3 个完整 262k）由所有请求共享，每个请求按

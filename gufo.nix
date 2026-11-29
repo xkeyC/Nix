@@ -1,0 +1,86 @@
+# Gufo：开源推理服务（OpenAI / Anthropic 兼容 API），和 halogen 轮流占用 :8731。
+# 两个引擎的内存装不下同时跑；`local.llmEngine` 决定开机启动哪个，另一个只定义、不自启，
+# 切换：systemctl stop <当前>，systemctl start <另一个>（两个服务互相 Conflicts）。
+#
+# 模型：huihui v2 补丁（模式 2：ssm_out + attn_output + ffn_down_shexp，96 个 Q8_0 张量）
+# 打在官方 unsloth UD-Q4_K_XL（rev d9620119）上，其余张量与官方逐位相同；生成方法见
+# /srv/models/huihui-v2-patch。Gufo F32 参照：KL 0.091（官方 0.034），top-1 92.0%（95.1%）。
+# MTP 头和视觉塔用官方的（与去拒答无关）。
+#
+# 入站：halogen.nix 里 mangle 的 halogen-ingress 已按 :8731 限制只放局域网和 tailnet；
+# 这里再在 nixos-fw 放行同样的来源（Gufo 是宿主机进程，要经过 INPUT）。
+# Gufo 没有鉴权；它也不需要出站，用 systemd 的 IP 过滤只允许本机、局域网和 tailnet。
+{ config, lib, inputs, pkgs, ... }:
+
+let
+  gufo = inputs.gufo.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  port = 8731;
+  model = "/srv/models/huihui-v2-UD-Q4_K_XL/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
+  mtp = "/srv/models/unsloth-UD-Q4_K_XL/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf";
+  mmproj = "/srv/models/unsloth-UD-Q4_K_XL/mmproj-BF16.gguf";
+  allowed = [ "192.168.0.0/16" "100.64.0.0/10" ];
+in
+{
+  options.local.llmEngine = lib.mkOption {
+    type = lib.types.enum [ "halogen" "gufo" ];
+    default = "gufo";
+    description = "开机启动的推理引擎（两者都监听 :8731，不能同时运行）。";
+  };
+
+  config = {
+    users.users.gufo = {
+      isSystemUser = true;
+      group = "gufo";
+      extraGroups = [ "render" "video" ];
+      home = "/var/lib/gufo";
+    };
+    users.groups.gufo = { };
+
+    systemd.tmpfiles.rules = [
+      # SSD 级缓存（对话检查点），只有 gufo 能读：里面是对话状态。
+      "d /srv/cache/gufo 0700 gufo gufo -"
+    ];
+
+    systemd.services.gufo = {
+      description = "Gufo LLM server (Qwen3.8 Flash-Next, huihui v2 abliterated) on :${toString port}";
+      wantedBy = lib.mkIf (config.local.llmEngine == "gufo") [ "multi-user.target" ];
+      conflicts = [ "podman-halogen.service" ];
+      after = [ "network-online.target" "systemd-tmpfiles-setup.service" ];
+      wants = [ "network-online.target" ];
+      serviceConfig = {
+        User = "gufo";
+        Group = "gufo";
+        StateDirectory = "gufo";
+        Environment = [ "HOME=/var/lib/gufo" ];
+        # 别名 halogen-qwen3.8-flash-next：AstrBot 的 provider 用这个模型名，切引擎不用改配置。
+        # 会话 4 路（与 halogen 一致）；每个会话按 262k 预留状态，超出内存时 Flash-Next 会共享/排队。
+        # 默认值对齐 halogen：思考 low、输出上限 16384（含思考）；采样用 Gufo 的 Qwen 思考预设。
+        ExecStart = lib.concatStringsSep " " [
+          "${gufo}/bin/gufo serve llm --host 0.0.0.0 --port ${toString port}"
+          "--model ${model} --mmproj ${mmproj} --speculative mtp --mtp-model ${mtp}"
+          "--served-model-name qwen3.8-flash-next-abliterated --served-model-name halogen-qwen3.8-flash-next"
+          "--context 262144 --sessions 4 --max-tokens 16384 --reasoning-effort low"
+          "--cache-disk /srv/cache/gufo --cache-disk-bytes 137438953472"
+          "--stall-timeout-ms 600000"
+        ];
+        # 显卡驱动重置时 Gufo 以 75 退出（device_lost），由 systemd 拉起。
+        Restart = "on-failure";
+        RestartSec = 5;
+        LimitMEMLOCK = "infinity";
+        IPAddressDeny = "any";
+        IPAddressAllow = [ "localhost" ] ++ allowed ++ [ "fd7a:115c:a1e0::/48" ];
+        NoNewPrivileges = true;
+        ProtectHome = true;
+        PrivateTmp = true;
+      };
+      startLimitBurst = 3;
+      startLimitIntervalSec = 900;
+    };
+
+    networking.firewall.extraCommands = lib.concatMapStrings (s: ''
+      iptables -A nixos-fw -p tcp --dport ${toString port} -s ${s} -j nixos-fw-accept
+    '') allowed + ''
+      ip6tables -A nixos-fw -p tcp --dport ${toString port} -s fd7a:115c:a1e0::/48 -j nixos-fw-accept
+    '';
+  };
+}

@@ -1,4 +1,5 @@
-# halogen-flash-server：开机自启的默认推理服务（OpenAI / Anthropic 兼容 API，:8731）。
+# halogen-flash-server：推理服务（OpenAI / Anthropic 兼容 API，:8731）。2026-11-29 起默认用 Gufo（gufo.nix），
+# halogen 只定义、不自启；切回：local.llmEngine = "halogen"，或 systemctl stop gufo && systemctl start podman-halogen。
 #
 # halogen 是闭源二进制，按不完全可信处理：
 #   * 出站：容器在专用桥接网络 halogen0 上，mangle PREROUTING 丢弃从 halogen0 进来的所有新建连接
@@ -10,7 +11,7 @@
 #     去掉它启动即崩，shm_size 替代不了），只能保留。
 #   * 镜像不联网拉取（pull = never），启动前核对镜像 ID，防止被替换。
 # 为什么不用 rootless：rootless 的网络走 pasta，容器流量在宿主机上就是普通进程的流量，没法按网卡拦。
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   image = "ghcr.io/peonist-ai/halogen-flash-server:0.21.0";
@@ -23,7 +24,8 @@ let
 
   net = { name = "halogen"; iface = "halogen0"; subnet = "10.89.100.0/24"; };
   port = 8731;
-  allowedSources = { v4 = [ "192.168.0.0/16" "100.64.0.0/10" ]; v6 = [ "fd7a:115c:a1e0::/48" ]; };
+  # 回环地址：Gufo 是宿主机进程，本机访问 127.0.0.1:8731 也会经过 PREROUTING（halogen 的容器端口在 OUTPUT 就被 DNAT 了）。
+  allowedSources = { v4 = [ "127.0.0.0/8" "192.168.0.0/16" "100.64.0.0/10" ]; v6 = [ "::1/128" "fd7a:115c:a1e0::/48" ]; };
 
   podman = "${pkgs.podman}/bin/podman";
 in
@@ -32,7 +34,8 @@ in
   virtualisation.oci-containers.containers.halogen = {
     inherit image;
     pull = "never";
-    autoStart = true;
+    # 开机启动哪个引擎由 local.llmEngine 决定（gufo.nix）；两者轮流占用 :8731。
+    autoStart = config.local.llmEngine == "halogen";
     networks = [ net.name ];
     ports = [ "0.0.0.0:${toString port}:${toString port}" ];
     devices = [ "/dev/kfd" "/dev/dri" ];
@@ -78,6 +81,7 @@ in
   };
 
   systemd.services.podman-halogen = {
+    conflicts = [ "gufo.service" ];
     requires = [ "podman-network-halogen.service" ];
     after = [ "podman-network-halogen.service" ];
     preStart = ''

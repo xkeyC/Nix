@@ -46,7 +46,6 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `uuplugin.nix` | UU 主机加速，运行在独立的网络命名空间。「Steam（UU 加速）」快捷方式把 Steam 放进这个空间，只加速 Steam；原来的 Steam 快捷方式不受影响 |
 | `chaos-hdr.nix` | 把 SDR 游戏画面转成 HDR 的 KWin 特效（RTX HDR，着色器引擎作备用） |
 | `dlss5vklayer.nix` | DLSS 5 Neural Rendering 的游戏插件 |
-| `desktop-gpu.nix` | 桌面临时改用核显渲染，显示器仍接在 4090 上（`desktop-gpu igpu`，重新登录生效） |
 | `browser-hdr-video.nix` | Brave 播放 HDR 视频：给 KWin 打补丁，不再截掉 Chromium 的 HDR 高光；Brave 开 NVIDIA VA-API 硬解（B 站 HEVC / HDR） |
 | `flclash-tun.nix` | FlClash 代理 TUN 模式需要的特权服务 |
 | `vr/steamvr.nix` | SteamVR 与 Steam Link VR：防火墙端口、vrlink 的 OpenSSL、SteamVR 仪表盘依赖；WayVR 桌面叠加层 |

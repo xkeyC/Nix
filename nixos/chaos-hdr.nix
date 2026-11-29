@@ -14,7 +14,4 @@
   imports = [ inputs.chaos-hdr.nixosModules.default ];
 
   programs.chaos-hdr.enable = true;
-
-  # KWin 用核显渲染时（desktop-gpu.nix）不加载。
-  systemd.user.services.chaos-hdr-effect.unitConfig.ConditionPathExists = "!%h/.config/kwin-render-igpu";
 }

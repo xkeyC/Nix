@@ -9,7 +9,7 @@
     # Gufo：Strix Halo 推理引擎，release v0.37.0 的提交。不 follow 本仓库的 nixpkgs：
     # 它自带 ROCm 10.1 的 nixpkgs，预编译包只对它自己的 lock 有效（gufo.cachix.org）。
     # 升级：修改提交号，再执行 `nix flake update gufo`。
-    gufo.url = "github:gufo-org/gufo/684b716a567aee9e016cbe1e4fec22ae9344a7e8";
+    gufo.url = "github:xkeyC/gufo/3dcedb57da058fd81ac3dd6133e94588527a326e";
   };
 
   outputs = { nixpkgs, ... }@inputs: {

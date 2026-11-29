@@ -346,8 +346,8 @@
     "private": {
       "flake": false,
       "locked": {
-        "lastModified": 1794043958,
-        "narHash": "sha256-d2zoPZhHa29cSct4dF3PJP56onwLPKKSiqgKiJJsKmU=",
+        "lastModified": 1795934361,
+        "narHash": "sha256-OqiM0ICw8cIF7cLwfyb5VSyKjp9fXz54NiB6FrIQkg0=",
         "path": "/home/xkeyc/Nix/private",
         "type": "path"
       },

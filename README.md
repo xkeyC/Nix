@@ -14,7 +14,6 @@ nixos/
   default.nix             模块清单：想知道启用了什么，先看这里
   *.nix                   按主题划分的系统模块，见下表
   packages/               自己打包的软件和补丁
-  ai/                     本地 AI 服务（Strata），自己的打包在 ai/packages/
   vr/                     VR：SteamVR + Steam Link、WayVR、PaperTracker、VIVE Hub，自己的打包在 vr/packages/
 home/xkeyc.nix            用户 xkeyc 的 Home Manager 配置
 private.example/          隐私配置的模板（真正的 private/ 不进 git）
@@ -53,7 +52,6 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `vr/steamvr.nix` | SteamVR 与 Steam Link VR：防火墙端口、vrlink 的 OpenSSL、SteamVR 仪表盘依赖；WayVR 桌面叠加层 |
 | `vr/vivehub.nix` | VIVE Hub：VIVE Ultimate Tracker 的配对、建图和姿态 SDK，含 dongle 的 udev 权限规则 |
 | `vr/papertracker.nix` | PaperTracker 面捕/眼追，用 GE-Proton 运行，首次启动自动安装 |
-| `ai/strata.nix` | Strata 本地大模型服务（OpenAI / Anthropic 兼容 API），局域网可访问，需要手动启动 |
 
 ## RTX 4090 解锁
 
@@ -85,10 +83,9 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [Chaos HDR](https://github.com/xkeyC/chaos-hdr) | 0.5.0（fork） | 用 NVIDIA TrueHDR 把 SDR 游戏转成 HDR，失败时换用着色器引擎，Alt+Z 打开控制面板 | nixpkgs 没有；上游只提供 Arch 安装脚本。fork 增加了备用引擎和更多画面选项 |
 | [DLSS5VKLayer](https://github.com/bmitch87/DLSS5VKLayer) | 0.3.2-1 | 在 Linux 游戏里使用 DLSS 5 Neural Rendering | nixpkgs 没有 |
 | [FlClash](https://github.com/chen08209/FlClash) | 0.9.3-2 | Clash Meta 代理客户端 | nixpkgs 没有 |
-| [Strata](https://github.com/Niko1221/Strata) | 0.2.19（control 0.1.65） | 在本机运行大模型，提供 OpenAI / Anthropic 兼容 API | nixpkgs 没有；上游只提供安装脚本 |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 
-打包文件在 `nixos/packages/`、`nixos/vr/packages/` 和 `nixos/ai/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
+打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
 
 另外有四份外部源码直接从 GitHub 引用（定义在 `flake.nix`，锁定到固定提交）：
 
@@ -120,11 +117,10 @@ nix store diff-closures /run/current-system ./result   # 列出将要变化的�
 > **新建文件要先 `git add`。** 本仓库是 git 仓库，构建时 Nix 只能看到 git 跟踪的文件。
 > 新建的 `.nix` 文件不 `git add`（不需要提交）就会报 `path ... does not exist`。
 
-Strata 模型启动与切换：运行 `strata-switch` 选择 `/mnt/application/Strata/models/models/` 下的完整 GGUF 模型；选择正在运行的相同模型会重启它。默认上下文为 256K，视觉编码器使用 CPU 和内存；可通过 `strata-switch 模型目录名 --context 128k --vision gpu` 等参数覆盖。使用 `strata-switch --list` 列出模型，或用 `strata-switch 模型目录名 --plan` 预览。首次使用模型时 Strata 可能需要准备模型文件。脚本使用现有 API 密钥和局域网端口 41873，通过 `strata launch` 管理实例；停止实例使用 `strata launch --stop`。
 
 ### 隐私配置（private/）
 
-不想公开的内容（用户初始密码的哈希、git 邮箱、磁盘 UUID、Strata 的数据目录）放在 `private/default.nix`。
+不想公开的内容（用户初始密码的哈希、git 邮箱、磁盘 UUID）放在 `private/default.nix`。
 这个目录不进 git，构建时通过 `flake.nix` 里的 `private` 输入单独读取。
 
 - **改完 `private/` 一定要执行 `nix flake update private`**，否则构建会报哈希不匹配。
@@ -153,7 +149,7 @@ dsh-nix 更新较慢，`deepseek-harness` 可以单独锁定到上游更新的�
 
 自己打包的软件，修改 `version` 或 `rev`，把 `hash`（Rust 软件还有 `cargoHash`）改成 `lib.fakeHash`，
 构建一次，再从报错里复制正确的哈希填回去。uu-remote-linux 是 flake 输入，改 `flake.nix` 里的提交号后执行
-`nix flake update uu-remote-linux`；`nixos/packages/uu-remote-linux-*.patch` 打不上时按上游新代码重新制作。Strata 的哈希可以直接从 release 里的 `strata-feed.json` 获取。
+`nix flake update uu-remote-linux`；`nixos/packages/uu-remote-linux-*.patch` 打不上时按上游新代码重新制作。
 
 ### 清理磁盘
 

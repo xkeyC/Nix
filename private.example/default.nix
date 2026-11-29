@@ -24,9 +24,4 @@
     "/mnt/data".device = uuid "<NTFS 数据盘 UUID>";
     "/mnt/application".device = uuid "<NTFS 应用盘 UUID>";
   };
-
-  # Strata（nixos/ai/strata.nix）；通过 strata-switch 启动模型。
-  local.strata = {
-    dataDir = "<Strata 数据目录>";
-  };
 }

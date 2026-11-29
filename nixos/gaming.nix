@@ -32,6 +32,16 @@ let
       wrapProgram "$out/bin/rsi-launcher" --append-flags "--disable-gpu"
     '';
   };
+  # 内核把 core 通过管道交给它；Wine 进程直接丢弃，其余照常转给 systemd-coredump。
+  # 第一个参数是 %P（全局 PID），崩溃进程在管道读完前不会被回收，/proc/PID/exe 还在。
+  # Wine 进程的 exe 是 wine64-preloader / wine（comm 才是 .exe 名），容器里路径可能不同，按文件名和 lib/wine 匹配。
+  coredumpFilter = pkgs.writeShellScript "coredump-filter" ''
+    exe=$(${pkgs.coreutils}/bin/readlink "/proc/$1/exe" 2>/dev/null)
+    name=''${exe##*/}
+    case "$name" in wine*) exit 0 ;; esac
+    case "$exe" in */lib/wine/*) exit 0 ;; esac
+    exec ${config.systemd.package}/lib/systemd/systemd-coredump "$@"
+  '';
 in
 {
   # 固定 DWProton 11.0-17，避免随 nixpkgs 更新而自动升级。
@@ -95,4 +105,10 @@ in
   # 不加载；加载后会出现 /dev/ntsync（权限由内核设为 0666），DW-Proton 的 wineserver 检测到后会自动使用
   # （日志里会出现 “ntsync: up and running.”，设置 PROTON_NO_NTSYNC=1 可以关闭）。
   boot.kernelModules = [ "ntsync" ];
+
+  # Wine/Proton 游戏退出时经常段错误（鸣潮每次退出都崩），每次几十 MB 的 core 加一条带栈回溯的日志，
+  # 还会弹 DrKonqi 通知。这里只关 Wine 的 coredump，其他程序不受影响。
+  # 60-nixos.conf 在 systemd 的 50-coredump.conf 之后加载，所以这里的 core_pattern 生效；
+  # 内核限制 core_pattern 最长 128 字节，参数与 systemd 的保持一致。
+  boot.kernel.sysctl."kernel.core_pattern" = "|${coredumpFilter} %P %u %g %s %t %c %h %d %F %I";
 }

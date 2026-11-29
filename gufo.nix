@@ -39,7 +39,14 @@ in
     systemd.tmpfiles.rules = [
       # SSD 级缓存（对话检查点），只有 gufo 能读：里面是对话状态。
       "d /srv/cache/gufo 0700 gufo gufo -"
+      # Gufo 自己编译时的 ccache（见下）；只有 Nix 构建用户能写。
+      "d /srv/cache/gufo-ccache 2770 root nixbld -"
     ];
+
+    # Gufo 的 package.nix 在沙箱里看到可写的 /tmp/gufo-ccache 时，C/C++ 走 ccache（4 GiB）；
+    # HIP 内核按上游的设计不缓存。gufo 本身 cachix 上没有（fork），升级时在本机编，用它省一部分时间。
+    # 不改变构建产物，加上它不会触发重编。
+    nix.settings.extra-sandbox-paths = [ "/tmp/gufo-ccache=/srv/cache/gufo-ccache" ];
 
     systemd.services.gufo = {
       description = "Gufo LLM server (Qwen3.8 Flash-Next, huihui v2 abliterated) on :${toString port}";

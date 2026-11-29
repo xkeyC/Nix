@@ -6,10 +6,11 @@
     # 升级：修改提交号，再执行 `nix flake update nixpkgs`。
     nixpkgs.url = "github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
 
-    # Gufo：Strix Halo 推理引擎，release v0.37.0 的提交。不 follow 本仓库的 nixpkgs：
-    # 它自带 ROCm 10.1 的 nixpkgs，预编译包只对它自己的 lock 有效（gufo.cachix.org）。
-    # 升级：修改提交号，再执行 `nix flake update gufo`。
-    gufo.url = "github:xkeyC/gufo/3dcedb57da058fd81ac3dd6133e94588527a326e";
+    # Gufo：Strix Halo 推理引擎，用 fork 的 xkeyc-stable-patch 分支 = 上游最新 release（v0.37.0）
+    # 加自己的补丁（/metrics 缓存用量）。不 follow 本仓库的 nixpkgs：它自带 ROCm 10.1 的 nixpkgs，
+    # 依赖走 gufo.cachix.org；gufo 本身 cachix 上没有，在 395 上编（约 10 分钟）。
+    # 升级：在 fork 里把上游新 release tag merge 进 xkeyc-stable-patch 并 push，再 `nix flake update gufo`。
+    gufo.url = "github:xkeyC/gufo/xkeyc-stable-patch";
   };
 
   outputs = { nixpkgs, ... }@inputs: {

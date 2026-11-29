@@ -38,8 +38,8 @@
       },
       "original": {
         "owner": "xkeyC",
+        "ref": "xkeyc-stable-patch",
         "repo": "gufo",
-        "rev": "3dcedb57da058fd81ac3dd6133e94588527a326e",
         "type": "github"
       }
     },

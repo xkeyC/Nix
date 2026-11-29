@@ -54,7 +54,17 @@ in
     # 命令行网易云音乐，启动命令 musicfox。获取播放链接原本使用网页端接口（weapi），
     # 用它请求 jymaster 最多只能拿到 96k 的 Hi-Res；改用客户端接口（eapi）后，SVIP 才能拿到
     # 192k 的超清母带。补丁打在 vendor 目录里的 netease-music 库上，这个目录在 configure 阶段才复制进来。
-    (go-musicfox.overrideAttrs (old: {
+    # 版本先于 nixpkgs 升到 5.2.1：网易云改了歌单详情接口，5.1.0 打开歌单是空的（上游 #698，5.1.1 修复）。
+    # nixpkgs 跟上后删掉 version/src/vendorHash 这三项。
+    (go-musicfox.overrideAttrs (old: rec {
+      version = "5.2.1";
+      src = fetchFromGitHub {
+        owner = "go-musicfox";
+        repo = "go-musicfox";
+        rev = "v${version}";
+        hash = "sha256-YGMHA7IRvReKO8PKlqKsMvWXsjDDq9Ym6WGWiSURORM=";
+      };
+      vendorHash = "sha256-g7CzKiukHY4DrUKDMinpYmuhGE27g5QFVYgvXyaQsQ4=";
       postConfigure = (old.postConfigure or "") + ''
         chmod -R u+w vendor/github.com/go-musicfox/netease-music
         patch -p1 -d vendor/github.com/go-musicfox/netease-music < ${./packages/go-musicfox-eapi-song-url.patch}

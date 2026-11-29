@@ -6,13 +6,14 @@
 #      以后项目发布到 GitHub 再改成 flake 输入，去掉这个手工步骤。
 #   2. token：与 hub 上 /etc/xprobe/395.token 相同的值，放在 /var/lib/xprobe/token（root:root 0600），
 #      经 LoadCredential 交给服务。
-{ ... }:
+{ pkgs, ... }:
 
 let
   port = 39100;
 in
 {
   systemd.services.xprobe-agent = {
+    path = [ pkgs.systemd ]; # journalctl
     description = "xprobe agent (host metrics + halogen load for the xprobe hub)";
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
@@ -20,7 +21,9 @@ in
     serviceConfig = {
       # 推理服务：halogen 的 /metrics、/health、/cache（经 podman 发布的 8731，本机访问不受入站限制）。
       # 累计 token（跨 halogen 和 agent 重启）存在 StateDirectory，每分钟写一次。
-      ExecStart = "/srv/xprobe/xprobe agent -listen :${toString port} -token-file %d/token -halogen http://127.0.0.1:8731 -state-dir %S/xprobe-agent";
+      ExecStart = "/srv/xprobe/xprobe agent -listen :${toString port} -token-file %d/token -halogen http://127.0.0.1:8731 -state-dir %S/xprobe-agent -gufo-unit gufo";
+      # 恢复次数（会话 / 内存 / SSD / 未命中）从 Gufo 的日志读，每 10 分钟一次：要能读 journal。
+      SupplementaryGroups = [ "systemd-journal" ];
       LoadCredential = "token:/var/lib/xprobe/token";
       DynamicUser = true;
       Restart = "always";

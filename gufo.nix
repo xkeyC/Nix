@@ -55,11 +55,12 @@ in
         # 别名 halogen-qwen3.8-flash-next：AstrBot 的 provider 用这个模型名，切引擎不用改配置。
         # 会话 4 路（与 halogen 一致）；每个会话按 262k 预留状态，超出内存时 Flash-Next 会共享/排队。
         # 默认值对齐 halogen：思考 low、输出上限 16384（含思考）；采样用 Gufo 的 Qwen 思考预设。
+        # 思考预算 14000：思考到这里强制结束，给回答留约 2400 token（halogen 的 answer room 是 15%）。
         ExecStart = lib.concatStringsSep " " [
           "${gufo}/bin/gufo serve llm --host 0.0.0.0 --port ${toString port}"
           "--model ${model} --mmproj ${mmproj} --speculative mtp --mtp-model ${mtp}"
           "--served-model-name qwen3.8-flash-next-abliterated --served-model-name halogen-qwen3.8-flash-next"
-          "--context 262144 --sessions 4 --max-tokens 16384 --reasoning-effort low"
+          "--context 262144 --sessions 4 --max-tokens 16384 --reasoning-effort low --reasoning-budget 14000"
           "--cache-disk /srv/cache/gufo --cache-disk-bytes 137438953472"
           "--stall-timeout-ms 600000"
         ];

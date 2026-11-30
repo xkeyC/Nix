@@ -12,8 +12,9 @@
 # 往 ~/.zshrc / ~/.bashrc 追加导出块。这两个文件是 Home Manager 的符号链接，被它
 # rename 覆盖后下次激活会冲突，所以启动前先把 ~/.local/bin 放进 PATH，让它跳过改 rc。
 #
-# 应用内更新：NixOS 上识别不出 deb/rpm，会下载 AppImage 直接执行，绕过 Nix。
-# 在设置里关掉自动更新，升级改这里的 version/hash。
+# 应用内更新：NixOS 上识别不出 deb/rpm，会下载 AppImage 直接执行，绕过 Nix。上游只有编译期的
+# DSH_DISTRO_MANAGED 能关掉更新，没有运行时开关；所以每次启动前把设置文件（普通 JSON）里的
+# 「自动更新」改回 false，只留手动「检查更新」。升级改这里的 version/hash。
 { lib
 , stdenvNoCC
 , fetchurl
@@ -22,6 +23,7 @@
 , appimageTools
 , zenity
 , writeShellScript
+, jq
 , patchelf
 , alsa-lib
 , at-spi2-core
@@ -94,6 +96,10 @@ let
         *":$HOME/.local/bin:"*) ;;
         *) export PATH="$HOME/.local/bin:$PATH" ;;
       esac
+      store="''${XDG_DATA_HOME:-$HOME/.local/share}/dsh-tauri/.store.dat"
+      if [ -f "$store" ] && ${jq}/bin/jq -e '.setting.auto_update != false' "$store" >/dev/null 2>&1; then
+        ${jq}/bin/jq '.setting.auto_update = false' "$store" > "$store.tmp" && mv "$store.tmp" "$store" || rm -f "$store.tmp"
+      fi
       exec /usr/bin/deepseek-harness-desktop "$@"
     '';
   });

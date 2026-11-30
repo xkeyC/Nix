@@ -1,50 +1,5 @@
-{ pkgs, lib, inputs, ... }:
-let
-  dshNix = inputs.dsh-nix;
-  # 沿用原 vendor 目录名：store 路径只取决于内容和名字，名字不变则已构建的 dsh
-  # 可以直接复用（换成输入默认的 "source" 名会触发重建并重新下载全部 npm 依赖）。
-  dshSrc = builtins.path { path = inputs.deepseek-harness; name = "deepseek-harness"; };
-  pluginsLib = import (dshNix + "/lib/plugins.nix") { inherit lib; };
-  profilesLib = import (dshNix + "/lib/profiles.nix") { inherit lib; };
-in
+{ pkgs, lib, ... }:
 {
-  imports = [
-    (import (dshNix + "/modules/home-manager/dsh.nix") {
-      inherit pluginsLib profilesLib;
-      inBoxNames = [
-        "@deepseek-ai/dsh-base"
-        "@deepseek-ai/dsh-web-app"
-        "@deepseek-ai/dsh-headless"
-      ];
-      inherit dshSrc;
-    })
-  ];
-
-  # dsh-nix 的打包对应旧版 harness，这里按 flake 里锁定的新版覆盖：
-  # - 版本号、提交号与 pnpm 依赖哈希（实测值）；
-  # - 上游已删除 packages/examples/acp-demo，删掉 dsh-nix 为它生成的失效 wrapper；
-  # - 修正 nixpkgs 的 node 下启动失败的问题（见 postInstall）。
-  programs.dsh.package =
-    (pkgs.callPackage "${dshNix}/pkgs/dsh.nix" { src = dshSrc; }).overrideAttrs (old: {
-      version = "0.2.2-rc.5";
-      # src 已通过 callPackage 换成新版，只是 overrideAttrs 看不到。
-      __intentionallyOverridingVersion = true;
-      # 构建脚本默认用 `git rev-parse HEAD` 取提交号，沙箱里没有 git 仓库。
-      env = (old.env or { }) // { DSH_CLIENT_COMMIT_HASH = inputs.deepseek-harness.rev; };
-      pnpmDeps = old.pnpmDeps.overrideAttrs {
-        outputHash = "sha256-DAhLDKA85kb9bby+Qdh0WZpgRqfaG9W0VxlRABAmJI4=";
-      };
-      # node-addon-require-builtin 通过匹配 node 二进制里的 getter 指令获取内部模块，
-      # nixpkgs 编译的 node 匹配不上（Unsupported/no-getter），一启动就崩溃。wrapper 本来就带有
-      # --expose-internals，这种情况下直接 require 即可，与上游 vendor/loader 的做法一致。
-      postInstall = (old.postInstall or "") + ''
-        rm "$out/bin/dsh-acp-demo"
-        substituteInPlace "$out"/node_modules/.pnpm/node-addon-require-builtin@*/node_modules/node-addon-require-builtin/lib/index.js \
-          --replace-fail "return api.requireBuiltin(moduleId);" \
-            "return process.execArgv.includes('--expose-internals') ? require(moduleId) : api.requireBuiltin(moduleId);"
-      '';
-    });
-
   home.username = "xkeyc";
   home.homeDirectory = "/home/xkeyc";
   home.stateVersion = "26.05";
@@ -206,15 +161,6 @@ in
     run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kwinrc \
       --group Plugins --key window-screen-memoryEnabled --type bool true
   '';
-
-  # DeepSeek Harness 的 Web 桌面界面，启动命令：dsh --profile web
-  programs.dsh = {
-    enable = true;
-    profiles.web.plugins = [
-      "@deepseek-ai/dsh-base"
-      "@deepseek-ai/dsh-web-app"
-    ];
-  };
 
   # 用户级的 npm/pnpm 镜像源，不影响 Nix 构建沙箱。
   home.file.".npmrc".text = ''

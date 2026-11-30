@@ -82,17 +82,16 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [Chaos HDR](https://github.com/xkeyC/chaos-hdr) | 0.5.0（fork） | 用 NVIDIA TrueHDR 把 SDR 游戏转成 HDR，失败时换用着色器引擎，Alt+Z 打开控制面板 | nixpkgs 没有；上游只提供 Arch 安装脚本。fork 增加了备用引擎和更多画面选项 |
 | [DLSS5VKLayer](https://github.com/bmitch87/DLSS5VKLayer) | 0.3.2-1 | 在 Linux 游戏里使用 DLSS 5 Neural Rendering | nixpkgs 没有 |
 | [FlClash](https://github.com/chen08209/FlClash) | 0.9.3-2 | Clash Meta 代理客户端 | nixpkgs 没有 |
+| [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.34.1 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 
 打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
 
-另外有四份外部源码直接从 GitHub 引用（定义在 `flake.nix`，锁定到固定提交）：
+另外有两份外部源码直接从 GitHub 引用（定义在 `flake.nix`，锁定到固定提交）：
 
 | 名字 | 是什么 |
 |---|---|
 | `home-manager` | Home Manager 本身 |
-| `dsh-nix` | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（命令 `dsh`）的 Nix 打包 |
-| `deepseek-harness` | DeepSeek Harness 的源码，供 `dsh-nix` 构建 |
 | `chaos-hdr` | [Chaos HDR fork](https://github.com/xkeyC/chaos-hdr) 的源码、打包和 NixOS 模块 |
 
 ## 日常维护
@@ -142,10 +141,6 @@ sudo nixos-rebuild switch
 
 升级 nixpkgs 时要同时升级 home-manager，否则可能出现选项不匹配的报错。
 
-dsh-nix 更新较慢，`deepseek-harness` 可以单独锁定到上游更新的发布 tag（`dsh-v*`）。这时要同步修改
-`home/xkeyc.nix` 里覆盖的 `version`，并把 `outputHash` 改成 `lib.fakeHash` 构建一次，从报错里复制新哈希填回去。
-如果新版修改了构建或安装步骤（例如删掉了某个入口），也在那里用 `overrideAttrs` 覆盖。
-
 自己打包的软件，修改 `version` 或 `rev`，把 `hash`（Rust 软件还有 `cargoHash`）改成 `lib.fakeHash`，
 构建一次，再从报错里复制正确的哈希填回去。uu-remote-linux 是 flake 输入，改 `flake.nix` 里的提交号后执行
 `nix flake update uu-remote-linux`；`nixos/packages/uu-remote-linux-*.patch` 打不上时按上游新代码重新制作。
@@ -156,9 +151,7 @@ dsh-nix 更新较慢，`deepseek-harness` 可以单独锁定到上游更新的�
 sudo nix-collect-garbage --delete-older-than 14d
 ```
 
-清理后，外部源码（GitHub 上的提交）下次构建时可能要重新下载，但都不大。dsh 的 npm 依赖只在编译 dsh 时用到，
-清理时会被删除，之后只要 dsh 需要重新编译，就要重新下载全部 npm 包，数量很大。为了尽量少重新编译，
-`home/xkeyc.nix` 中的 `dshSrc` 给源码指定了固定的名字，不要删掉这一行。
+清理后，外部源码（GitHub 上的提交）下次构建时可能要重新下载，但都不大。
 
 ## 注意事项
 

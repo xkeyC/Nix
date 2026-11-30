@@ -38,17 +38,6 @@
       url = "github:nix-community/home-manager/03885bcd0b477bdecebebc57b213b0f8f0826d51";
       flake = false;
     };
-    # DSH 的 Nix 打包（Home Manager 模块 + profile 构建）。
-    dsh-nix = {
-      url = "github:Samuka007/dsh-nix/090ed51b27e65af7c0aadf64dcd7b208030aa3a9";
-      flake = false;
-    };
-    # DeepSeek Harness 源码，锁定在发布 tag dsh-v0.2.2-rc.5（比 dsh-nix 自身锁定的新，
-    # 版本号与安装步骤的差异在 home/xkeyc.nix 里覆盖）。
-    deepseek-harness = {
-      url = "github:deepseek-ai/deepseek-harness/9c2670d3bce5275e0d1610272958121af87787bb";
-      flake = false;
-    };
 
     # Chaos HDR 的 fork，打包和 NixOS 模块都在 fork 的 flake 里。
     # 升级：修改 url 里的提交号，再执行 `nix flake update chaos-hdr`。

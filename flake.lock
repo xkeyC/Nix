@@ -42,40 +42,6 @@
         "type": "github"
       }
     },
-    "deepseek-harness": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794995147,
-        "narHash": "sha256-ZfFJfeLcPNOV8UPezxJOvDiwxyFAf5QUuZ7LywSiseY=",
-        "owner": "deepseek-ai",
-        "repo": "deepseek-harness",
-        "rev": "9c2670d3bce5275e0d1610272958121af87787bb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "deepseek-ai",
-        "repo": "deepseek-harness",
-        "rev": "9c2670d3bce5275e0d1610272958121af87787bb",
-        "type": "github"
-      }
-    },
-    "dsh-nix": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1786765095,
-        "narHash": "sha256-RmXoxPMi30noeZHDcLNduLhf3iCElPVZKirs3OjT4Qs=",
-        "owner": "Samuka007",
-        "repo": "dsh-nix",
-        "rev": "090ed51b27e65af7c0aadf64dcd7b208030aa3a9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Samuka007",
-        "repo": "dsh-nix",
-        "rev": "090ed51b27e65af7c0aadf64dcd7b208030aa3a9",
-        "type": "github"
-      }
-    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -360,8 +326,6 @@
       "inputs": {
         "capture-play": "capture-play",
         "chaos-hdr": "chaos-hdr",
-        "deepseek-harness": "deepseek-harness",
-        "dsh-nix": "dsh-nix",
         "flydigi-linux": "flydigi-linux",
         "home-manager": "home-manager",
         "linuxqq-wayland-fix": "linuxqq-wayland-fix",

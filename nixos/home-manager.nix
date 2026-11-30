@@ -5,12 +5,14 @@
 #   * FlClash（ClashMeta 代理客户端，打包见 packages/flclash.nix）
 #   * Claude Code CLI（命令 claude；官方二进制打包）
 #   * Codex CLI（命令 codex；Rust 实现）
+#   * DSH Tauri（DeepSeek Harness 桌面版，上游 deb；打包见 packages/dsh-tauri.nix）
 #
 # 都放在用户 profile 里（/etc/profiles/per-user/xkeyc/bin），不放进系统包集合。
 { config, lib, pkgs, inputs, ... }:
 
 let
   flclash = pkgs.callPackage ./packages/flclash.nix { };
+  dsh-tauri = pkgs.callPackage ./packages/dsh-tauri.nix { };
 
   # nixos-unstable 的 codex 0.167.0 编译失败（nixpkgs#585124：cargoSetupHook 强制用系统 AWS-LC，包里没给），
   # master 的 0.167.1 已修且有 cache。unstable 的版本比 master 旧时取 master 的，追上后自动回到 unstable。
@@ -64,6 +66,7 @@ in
         flclash
         pkgs.claude-code
         codex
+        dsh-tauri
       ];
     }
   ];

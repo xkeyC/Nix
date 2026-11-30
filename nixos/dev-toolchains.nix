@@ -67,8 +67,7 @@ in
         yarn
 
         # Flutter / Dart、Go
-        # flutter 的输出根目录带 .gitattributes，与 dsh 冲突；降低 flutter 的优先级，让 buildEnv 使用 dsh 的文件。
-        (lib.lowPrio flutter)
+        flutter
         go
 
         # C/C++ 构建

@@ -23,6 +23,7 @@
     ./flclash-tun.nix  # FlClash TUN 模式的特权 Helper
     ./gaming.nix       # Steam 与 DW-Proton、GE-Proton 兼容工具
     ./uuplugin.nix     # UU 主机加速（独立网络命名空间，「Steam（UU 加速）」快捷方式）
+    ./qbittorrent.nix  # qBittorrent Enhanced Edition（独立网络命名空间 qbit，不走 FlClash TUN）
     ./chaos-hdr.nix    # NVIDIA TrueHDR KWin 特效（给 SDR 游戏窗口做 HDR）
     ./flydigi-linux.nix # 飞智 APEX 5 力回馈扳机（官方 mod）与 DS 模式
     ./capture-play.nix  # 采集卡播放器（补帧 / 超分 / HDR / DLSS NR）

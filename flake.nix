@@ -82,6 +82,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Google Antigravity 的 Nix 打包，只用其中的 CLI（命令 agy，Gemini CLI 的后继），见 nixos/home-manager.nix。
+    # 上游每天自动跟进新版本。升级：修改 url 里的提交号，再执行 `nix flake update antigravity-nix`。
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix/6e1ea646aeb410cdc181403fa63a37ac5e338e4f";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # 隐私配置（密码哈希、邮箱等），目录本身被 .gitignore 忽略；模板见 private.example/。
     # 用 path: 输入是因为 git flake 看不到被忽略的文件。修改 private/ 后执行：
     #   nix flake update private

@@ -5,6 +5,7 @@
 #   * FlClash（ClashMeta 代理客户端，打包见 packages/flclash.nix）
 #   * Claude Code CLI（命令 claude；官方二进制打包）
 #   * Codex CLI（命令 codex；Rust 实现）
+#   * Antigravity CLI（命令 agy；官方二进制，打包来自 antigravity-nix flake）
 #   * DSH Tauri（DeepSeek Harness 桌面版，上游 deb；打包见 packages/dsh-tauri.nix）
 #
 # 都放在用户 profile 里（/etc/profiles/per-user/xkeyc/bin），不放进系统包集合。
@@ -66,6 +67,7 @@ in
         flclash
         pkgs.claude-code
         codex
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
         dsh-tauri
       ];
     }

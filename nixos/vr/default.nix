@@ -3,7 +3,8 @@
 # ALVR、WiVRn、Monado 的旧配置已删除，需要时从提交 4f5a0fb 的 archive/vr 找回。
 {
   imports = [
-    ./steamvr.nix      # SteamVR + Steam Link VR（防火墙、vrlink 的 OpenSSL、仪表盘依赖）、WayVR
+    ./steamvr.nix      # SteamVR + Steam Link VR（防火墙、vrlink 的 OpenSSL、仪表盘依赖）
+    ./pico-connect.nix # PICO Connect Linux（PICO Space Pro 串流 / DP-VR 直连、防火墙放行、USB/uinput udev）
     ./papertracker.nix # PaperTracker 面捕/眼追（GE-Proton + umu，SteamVR 叠加层）
     ./vivehub.nix      # VIVE Hub：VIVE Ultimate Tracker 配对、建图，带姿态 SDK
     ./vrcx.nix         # VRCX：VRChat 好友/实例管理（上游 AppImage）

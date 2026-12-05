@@ -9,18 +9,27 @@
 #   （Chromium 给 1000 nits）。真正的 HDR 内容（游戏、mpv）声明的 max_cll 远高于参考白，不受影响。
 #   只替换合成器本身：kwin_wayland_wrapper 按 PATH 启动 /run/wrappers/bin/kwin_wayland，
 #   这里把这个 cap_sys_nice 包装的来源换成补丁版，Plasma 的其他组件仍用原版 kwin，不必重新编译。
-#   升级 nixpkgs 后补丁打不上时，按新版 src/wayland/colormanagement_v1.cpp 重新制作。
+#   升级 nixpkgs 后补丁打不上时，按新版源码重新制作。
+#
+# KWin 补丁（pico-connect-linux 仓库的 patches/kwin/kwin-pico-drm-lease.patch，随 flake 输入 pico-connect-linux 升级）：
+#   PICO Space Pro 等双模 DP 头显为了支持 DP 桌面模式，硬件 EDID 不设 non-desktop=1，导致 KWin 默认
+#   不向 wp_drm_lease_v1 开放租约。补丁让 EDID 厂商 ID 为 PIR（或 KWIN_DRM_LEASE_CONNECTORS 指定的端口）
+#   的输出在 KDE 显示设置中处于禁用状态时自动开放 DRM Lease（供 SteamVR DP-VR 直出），在显示设置里重新启用
+#   时自动撤回租约并切回 DP 桌面模式。
 #
 # Brave 硬件解码：Chromium 默认不在 NVIDIA 上用 VA-API，视频全靠 CPU 软解，而且完全不支持 HEVC，
 #   B 站的 HDR 流是 HEVC，于是不提供 HDR 选项。打开 VaapiOnNvidiaGPUs 等开关后，经 nvidia-vaapi-driver
 #   用 NVDEC 解码（HEVC Main10、VP9 Profile 2、AV1 都可以），libva 按显卡自动选驱动，不用设环境变量。
 #   检查：brave://media-internals 里 kVideoDecoderName 应为 VaapiVideoDecoder。
 #   B 站的 HDR 画质需要大会员。
-{ lib, pkgs, ... }:
+{ inputs, lib, pkgs, ... }:
 
 let
   kwin = pkgs.kdePackages.kwin.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./packages/kwin-pq-max-cll.patch ];
+    patches = (old.patches or [ ]) ++ [
+      ./packages/kwin-pq-max-cll.patch
+      "${inputs.pico-connect-linux}/patches/kwin/kwin-pico-drm-lease.patch"
+    ];
   });
 
   # make-brave.nix 自己也加了一个 --enable-features，Chromium 只认最后一个，所以要带上它原有的几项。

@@ -349,6 +349,27 @@
         "type": "github"
       }
     },
+    "pico-connect-linux": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796499895,
+        "narHash": "sha256-26PbFkNX7fhdXbTrT4VVXEb2F2neXkcqsXy1DB2ZTZs=",
+        "owner": "xkeyC",
+        "repo": "pico-connect-linux",
+        "rev": "5c5292f0a17f757ca3673cd6dc4caac19e78a472",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xkeyC",
+        "repo": "pico-connect-linux",
+        "rev": "5c5292f0a17f757ca3673cd6dc4caac19e78a472",
+        "type": "github"
+      }
+    },
     "private": {
       "flake": false,
       "locked": {
@@ -374,6 +395,7 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-master": "nixpkgs-master",
+        "pico-connect-linux": "pico-connect-linux",
         "private": "private",
         "spatial-audio-linux": "spatial-audio-linux",
         "uu-remote-linux": "uu-remote-linux",

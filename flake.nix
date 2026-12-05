@@ -67,6 +67,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # pico-connect-linux：PICO Connect (v20.6.7) Linux 服务端、SteamVR Direct-Mode/DP-VR 驱动与 GUI（打包和模块在它自己的 flake 里），
+    # DP-VR 用的 KWin 补丁也从这里取（patches/kwin/，见 nixos/browser-hdr-video.nix）。
+    # 升级：修改 url 里的提交号，再执行 `nix flake update pico-connect-linux`。
+    pico-connect-linux = {
+      url = "github:xkeyC/pico-connect-linux/5c5292f0a17f757ca3673cd6dc4caac19e78a472";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # uu-remote-linux（非官方 UU 远程被控端）：用上游自带的 Nix 打包和 NixOS 模块，本地补丁在 nixos/uu-remote.nix 叠加。
     # 锁定在发布 tag v0.2.64。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
     uu-remote-linux = {

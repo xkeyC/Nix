@@ -1,4 +1,4 @@
-# Nix 本身：非自由软件许可、国内镜像与 CUDA 二进制缓存。
+# Nix 本身：非自由软件许可与二进制缓存（官方、CUDA、nix-citizen）。
 { ... }:
 
 {
@@ -6,10 +6,8 @@
   programs.nix-index-database.comma.enable = true;
   nixpkgs.config.allowUnfree = true;
   nix.settings = {
+    # 国内镜像经常卡住，直连官方缓存更快，已去掉。
     substituters = [
-      "https://mirror.sjtu.edu.cn/nix-channels/store?priority=10"
-      "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=20"
-      "https://mirrors.ustc.edu.cn/nix-channels/store?priority=30"
       "https://nix-citizen.cachix.org?priority=34"
       "https://cache.nixos-cuda.org?priority=35"
       "https://cache.nixos.org?priority=40"

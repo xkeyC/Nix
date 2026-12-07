@@ -35,7 +35,7 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `gpu-unlock.nix` | RTX 4090 Tensor Core 解锁，默认启用 |
 | `desktop.nix` | KDE Plasma 6、登录界面、XWayland、Noto 字体、音频（采样率自适应、主板光纤输出修正、RTKit 实时优先级） |
 | `input-method.nix` | Fcitx5 + RIME 雾凇拼音，作为 Wayland 输入法由 KWin 启动 |
-| `storage.nix` | 挂载 NTFS 数据盘 `/mnt/data` 和 `/mnt/application`（内核 7.1 起的新 ntfs 驱动，出错时重新挂载为只读） |
+| `storage.nix` | 挂载 NTFS 数据盘 `/mnt/data`、`/mnt/application`（内核 7.1 起的新 ntfs 驱动，出错时只读）与 SMB 共享 `/mnt/net_data`（按需自动挂载，凭据见 `/etc/nixos/smb-secrets`） |
 | `power-management.nix` | 关闭睡眠和休眠；空闲 10 分钟只关显示器 |
 | `dns.nix` | DNS：局域网、Headscale 和公网域名分流 |
 | `gaming.nix` | Steam、DW-Proton 兼容层、ntsync |

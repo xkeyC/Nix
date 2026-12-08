@@ -97,6 +97,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # nixpkgs-xr：只取其中的 proton-rtsp-bin（VRChat 直播流 / 视频播放器补丁的 Proton），见 nixos/vr/proton-rtsp.nix。
+    # 升级：修改 url 里的提交号，再执行 `nix flake update nixpkgs-xr`。
+    nixpkgs-xr = {
+      url = "github:nix-community/nixpkgs-xr/82fe650ea704a7c7d233f8b2b425e85d0cbf7593";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # 隐私配置（密码哈希、邮箱等），目录本身被 .gitignore 忽略；模板见 private.example/。
     # 用 path: 输入是因为 git flake 看不到被忽略的文件。修改 private/ 后执行：
     #   nix flake update private

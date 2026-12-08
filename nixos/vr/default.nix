@@ -9,5 +9,6 @@
     ./vivehub.nix      # VIVE Hub：VIVE Ultimate Tracker 配对、建图，带姿态 SDK
     ./vrcx.nix         # VRCX：VRChat 好友/实例管理（上游 AppImage）
     ./truegear.nix     # TrueGear Player：触介体感服控制面板、BLE 守护进程与效果编辑器
+    ./proton-rtsp.nix  # Proton-RTSP：VRChat 直播流（RTSP）/ 视频播放器补丁版 Proton（nixpkgs-xr）
   ];
 }

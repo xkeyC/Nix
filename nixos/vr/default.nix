@@ -8,5 +8,6 @@
     ./papertracker.nix # PaperTracker 面捕/眼追（GE-Proton + umu，SteamVR 叠加层）
     ./vivehub.nix      # VIVE Hub：VIVE Ultimate Tracker 配对、建图，带姿态 SDK
     ./vrcx.nix         # VRCX：VRChat 好友/实例管理（上游 AppImage）
+    ./truegear.nix     # TrueGear Player：触介体感服控制面板、BLE 守护进程与效果编辑器
   ];
 }

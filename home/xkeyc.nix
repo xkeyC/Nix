@@ -28,6 +28,11 @@
     mpv # go-musicfox 的播放引擎
     telegram-desktop
     feishu
+
+    # larp（LarpCity，Xbox 版游戏兼容层，见 /mnt/application/Games/gta6）在 Linux 上经 Proton 运行，
+    # linux/run.sh 需要 umu-run 在 PATH 上。papertracker 已用到 pkgs.umu-launcher，
+    # 这里装进用户 profile 以便直接调用。
+    umu-launcher
   ];
 
   # go-musicfox：用 mpv 播放（Linux 默认是程序自带的 beep 引擎），音质选择超清母带 jymaster

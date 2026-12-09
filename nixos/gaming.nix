@@ -44,14 +44,14 @@ let
   '';
 in
 {
-  # 固定 DWProton 11.0-17，避免随 nixpkgs 更新而自动升级。
+  # 固定 DWProton 11.0-18，避免随 nixpkgs 更新而自动升级。
   nixpkgs.overlays = [
     (final: prev:
       let
-        version = "dwproton-11.0-17";
+        version = "dwproton-11.0-18";
         source = final.fetchzip {
           url = "https://dawn.wine/dawn-winery/dwproton/releases/download/${version}/${version}-x86_64.tar.xz";
-          hash = "sha256-58pd22pNMz+lyp7xYn/nxE6Kere4gh3OiHUwuGsoXfk=";
+          hash = "sha256-F0bNb4rRJmJv3xTrau7/u5zJhzJ2OTotkyBkprQSfng=";
         };
       in {
         dwproton-bin = prev.dwproton-bin.overrideAttrs (old: {

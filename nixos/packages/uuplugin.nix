@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "uuplugin";
-  version = "14.11.2";
+  version = "14.14.4";
 
   src = fetchurl {
     url = "https://uurouter.gdl.netease.com/uuplugin/steam-deck-plugin-x86_64/v${version}/uu.tar.gz";
-    hash = "sha256-oZE8mmveqVrIbvVz+ztESm1AoRS/0wnuRYdnUIs/p2I=";
+    hash = "sha256-+TICXNb3tKKoJd55UVOB+AUy6SFEeVHy/HdBCOmUoLY=";
   };
 
   sourceRoot = ".";

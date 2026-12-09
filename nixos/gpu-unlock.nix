@@ -12,16 +12,24 @@ let
     url = "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-610.43.03.tar.xz";
     hash = "sha256-fhGJI8eiPtw2EU1jJzpG4+BOmvmGlaQiA+esLf6fwdw=";
   };
+  # 生成器固定的是 CachyOS 的 nvidia-utils-610.43.03-1-x86_64_v3 包，2026-12 起 CachyOS 归档和镜像都已删掉。
+  # 改用 Arch 归档里同版本的包：GSP 固件（gsp_ga10x.bin）、许可证和 pkgver 与生成器固定的 SHA 完全一致，
+  # 只有整包字节不同，所以构建时只把生成器的整包 SHA 换成 Arch 包的；GSP 和两个生成镜像的 SHA 校验照旧。
   nvidiaUtils = pkgs.fetchurl {
-    url = "https://archive.cachyos.org/archive/cachyos-v3/nvidia-utils-610.43.03-1-x86_64_v3.pkg.tar.zst";
-    hash = "sha256-4X58ku7/oXiw/h9A6xekcJX4/Dzkp3vxFc9b1aTfhuk=";
+    url = "https://archive.archlinux.org/packages/n/nvidia-utils/nvidia-utils-610.43.03-1-x86_64.pkg.tar.zst";
+    hash = "sha256-wzZ/9oYyrH2vbKUO98vdHLXQn3/gsmElsxLHPlKjTPQ=";
   };
   firmware = pkgs.runCommand "gpu-unlock-ada-firmware-610.43.03" {
     nativeBuildInputs = [ pkgs.python3 pkgs.zstd pkgs.gnutar pkgs.xz ];
   } ''
     mkdir source assets
     tar -xf ${nvidiaSource} -C source
-    python3 ${src}/firmware/generate_v67.py ${nvidiaUtils} assets
+    cp -r ${src}/firmware generator
+    chmod -R u+w generator
+    substituteInPlace generator/generate_v67.py \
+      --replace-fail e17e7c92eeffa178b0fe1f40eb17a47095f8fc3ce4a77bf115cf5bd5a4df86e9 \
+                     c3367ff68632ac7daf6ca50ef7cbdd1cb5d09f7fe0b26125b312c73e52a34cf4
+    python3 generator/generate_v67.py ${nvidiaUtils} assets
     python3 ${src}/firmware/extract_boot_assets.py source/NVIDIA-kernel-module-source-610.43.03 assets
     python3 ${src}/firmware/extract_boot_assets.py source/NVIDIA-kernel-module-source-610.43.03 assets --chip ad102
     install -Dm644 assets/*.bin -t "$out/lib/firmware/gpu-unlock/610.43.03"

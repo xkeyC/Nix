@@ -1,14 +1,12 @@
 # ntfs 驱动补丁
 
 内核 7.1 起自带的新 ntfs 驱动（Namjae Jeon）的补丁，由 `nixos/storage.nix` 按文件名顺序全部加到
-`boot.kernelPatches`。基于 7.3.5，按顺序全部能用 `git apply` 干净打上（2026-11-22 验证；7.3.5 的 fs/ntfs 只改了 ea.c，三个补丁都还没合入）。
+`boot.kernelPatches`。基于 7.3.8，按顺序全部能用 `git apply` 干净打上（2026-12-09 验证；0001 已在 7.3.6 合入并删除，0039、0040 还没合入）。
 
 ## 组成
 
-- `0001`：上游 8deea344965f 移植到 7.3 的版本（7.3 的 inode.c 缺 `ntfs_non_resident_sizes_inconsistent()` 上下文）。
-  7.3 把稀疏文件的后续段（扩展 MFT 记录里 lowest_vcn ≠ 0 的 $DATA）误判为损坏：只有第一段带
-  compressed_size 字段，校验却要求每一段都有。Steam、网盘下载器在 Windows 下创建的都是稀疏文件，
-  读碎片多的大文件时报 “Corrupt 0x80 attribute”，整块盘被重新挂载为只读。
+- `0001`（已删）：上游 8deea344965f 移植到 7.3 的版本，修稀疏文件后续段被误判为损坏（“Corrupt 0x80 attribute”，
+  整块盘变只读）。7.3.6 起以 7a82de7f8a31 包含，2026-12-09 升到 7.3.8 时删除。
 - `0002`–`0038`（已删）：v7.3 → v7.4-rc1 之间所有带 `Cc: stable` 的 `fs/ntfs` 修复（37 个），7.3.4 已全部包含
   （按上游提交号逐个核对 ChangeLog-7.3.4），2026-11-11 升到 7.3.4 时删除。其中 `7823d72305f0`（trigger page_mkwrite
   for native 4Kn size extension）修了 ntfs_fallocate() 并发写入时丢数据（2026-11-04 qcow2 实测丢过），
@@ -38,14 +36,14 @@
 - 内核升级后先看哪些已经包含：从 GitHub（gregkh/linux，sparse clone `fs/ntfs`）取新内核源码，对每个补丁跑
   `git apply -R --check`，能反向打上的就是已包含，删掉；上游补丁也可以按提交号在 kernel.org 的 ChangeLog 里查。
   只删除代码的补丁反向测试可能误判，以源码为准。
-- `0001` 不在 7.3.4 里；升到 7.4 后应已包含。`0039`、`0040` 要等上游修复。
+- `0039`、`0040` 要等上游修复。
 - 剩下的补丁换到新内核上若有冲突，按上游提交重新移植，保持文件名顺序。
 
 ## 清单
 
 | 序号 | 来源 | 标题 |
 |---|---|---|
-| `0001` | [8deea344965f](https://github.com/torvalds/linux/commit/8deea344965f)，移植到 7.3 | ntfs: only require compressed size on first extent |
+| `0001` | [8deea344965f](https://github.com/torvalds/linux/commit/8deea344965f)，7.3.6 已包含（7a82de7f8a31），已删 | ntfs: only require compressed size on first extent |
 | `0002`–`0038` | 已包含在 7.3.4，已删 | v7.3 → v7.4-rc1 的 `Cc: stable` 修复 |
 | `0039` | 本地补丁，上游未修（namjaejeon/linux-ntfs#98） | ntfs: don't remount read-only when a read is interrupted |
 | `0040` | 本地补丁，上游未修（ntfs-next 2b4bb6d6d 仍是可打断读取） | ntfs: don't let a fatal signal interrupt metadata reads |

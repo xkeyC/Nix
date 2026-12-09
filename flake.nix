@@ -3,9 +3,9 @@
 
   inputs = {
     # 与当前 nixos-unstable channel 相同的 nixpkgs 提交
-    # （nixos-version = 26.11.20261121.2786a2a）。
+    # （nixos-version = 27.05.20261206.f13cc22）。
     # 升级 nixpkgs：`nix flake update nixpkgs`，然后 `sudo nixos-rebuild switch`。
-    nixpkgs.url = "github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
+    nixpkgs.url = "github:NixOS/nixpkgs/f13cc2263db2091fb4650f8029eb334455cbde33";
 
     # comma 的预构建命令索引；更新数据库：nix flake update nix-index-database。
     nix-index-database = {
@@ -19,7 +19,7 @@
     # 升级：把提交号换成 master 最新提交（git ls-remote https://github.com/NixOS/nixpkgs refs/heads/master），
     # 再执行 `nix flake update nixpkgs-master`。
     nixpkgs-master = {
-      url = "github:NixOS/nixpkgs/fd40203fe42eb3930ba941c6b50e43d5568515e1";
+      url = "github:NixOS/nixpkgs/0065b2d636400bab7f9c8c9cd30b8a94fa435fa5";
       flake = false;
     };
 
@@ -35,7 +35,7 @@
     # 都用 flake = false 按源码目录导入，行为与原来直接 import 相同。
     # 升级：修改 url 里的提交号（或者去掉提交号，再执行 `nix flake update <名字>`）。
     home-manager = {
-      url = "github:nix-community/home-manager/03885bcd0b477bdecebebc57b213b0f8f0826d51";
+      url = "github:nix-community/home-manager/24e60be4c1e46ad242ef55631be1eabcb5f4065e";
       flake = false;
     };
 
@@ -76,31 +76,31 @@
     };
 
     # uu-remote-linux（非官方 UU 远程被控端）：用上游自带的 Nix 打包和 NixOS 模块，本地补丁在 nixos/uu-remote.nix 叠加。
-    # 锁定在发布 tag v0.2.64。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
+    # 锁定在发布 tag v0.2.82。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
     uu-remote-linux = {
-      url = "github:VallierDev/uu-remote-linux/9708f7556a2ac8c159c1800411b259e4e66e1fb6";
+      url = "github:VallierDev/uu-remote-linux/59616e11c89fb717198a7adb105cadbf12336702";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # WowType：fcitx5 拼音输入法（整句、纠错、学习），用上游 flake 的 nix/package.nix；
-    # nixos/input-method.nix 里编译掉语音输入。锁定在发布 tag v0.7.14。
+    # nixos/input-method.nix 里编译掉语音输入。锁定在发布 tag v0.7.18。
     # 升级：修改 url 里的提交号（release 分支或 tag），再执行 `nix flake update wowtype`。
     wowtype = {
-      url = "github:Gloridust/WowType/af506728714377b6c416045dc5baf06fadeb8014";
+      url = "github:Gloridust/WowType/ac5b98ba6d2eee5c4257ca6443ffa2d2de9db317";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Google Antigravity 的 Nix 打包，只用其中的 CLI（命令 agy，Gemini CLI 的后继），见 nixos/home-manager.nix。
     # 上游每天自动跟进新版本。升级：修改 url 里的提交号，再执行 `nix flake update antigravity-nix`。
     antigravity-nix = {
-      url = "github:jacopone/antigravity-nix/6e1ea646aeb410cdc181403fa63a37ac5e338e4f";
+      url = "github:jacopone/antigravity-nix/866f442c195bb38b85c535864b737710f01bafaf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # nixpkgs-xr：只取其中的 proton-rtsp-bin（VRChat 直播流 / 视频播放器补丁的 Proton），见 nixos/vr/proton-rtsp.nix。
     # 升级：修改 url 里的提交号，再执行 `nix flake update nixpkgs-xr`。
     nixpkgs-xr = {
-      url = "github:nix-community/nixpkgs-xr/82fe650ea704a7c7d233f8b2b425e85d0cbf7593";
+      url = "github:nix-community/nixpkgs-xr/ca988f0537c1a04e4d02673ede5b50a2922c83ea";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

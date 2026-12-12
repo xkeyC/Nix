@@ -60,6 +60,20 @@ in
           toolName = "${version}-x86_64";
         });
       })
+    # nixpkgs 还停在 GE-Proton11-16，这里先升到 11-18；nixpkgs 赶上后删掉。
+    (final: prev:
+      let
+        version = "GE-Proton11-18";
+      in {
+        proton-ge-bin = prev.proton-ge-bin.overrideAttrs (old: {
+          inherit version;
+          src = final.fetchzip {
+            url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${version}/${version}-x86_64.tar.gz";
+            hash = "sha256-7j7oukmHaVddBGG3QxrXXf2mP935C8WPZjWXkD8qtG4=";
+          };
+          toolName = "${version}-x86_64";
+        });
+      })
   ];
 
   environment.systemPackages = [

@@ -75,6 +75,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # ovrport：Quest APK 移植补丁工具（带 PICO Space Pro 兼容修复与 Linux 文件选择器修复），打包在它自己的 flake 里。
+    # 升级：修改 url 里的提交号，再执行 `nix flake update ovrport`。
+    ovrport = {
+      url = "github:xkeyC/ovrport/a80c63c36eef4fd31fc9aa49415b3b602e930dc7";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # uu-remote-linux（非官方 UU 远程被控端）：用上游自带的 Nix 打包和 NixOS 模块，本地补丁在 nixos/uu-remote.nix 叠加。
     # 锁定在发布 tag v0.2.82。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
     uu-remote-linux = {

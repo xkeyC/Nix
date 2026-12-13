@@ -53,6 +53,7 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `vr/papertracker.nix` | PaperTracker 面捕/眼追，用 GE-Proton 运行，首次启动自动安装 |
 | `vr/truegear.nix` | TrueGear Player：触介体感服控制面板、BLE 后台守护进程（`truegear-daemon` 用户服务，按需启动）与效果编辑器 |
 | `vr/venture.nix` | Venture：Meta Quest PC VR 模拟器（OpenXR / SteamVR），经 `steamvr-netns` 兼容 UU 网络命名空间 |
+| `vr/ovrport.nix` | ovrport：Meta Quest APK 移植工具（PICO Space Pro 开源 OpenXR 分发器修复 + Linux 原生文件选择器），来自 `xkeyC/ovrport` flake |
 
 ## RTX 4090 解锁
 

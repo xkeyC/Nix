@@ -440,6 +440,27 @@
         "type": "github"
       }
     },
+    "ovrport": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797180765,
+        "narHash": "sha256-uqxPCbieTFbWcboSW4BZg9WqaCfea8wg1DDjoFRdLWQ=",
+        "owner": "xkeyC",
+        "repo": "ovrport",
+        "rev": "a80c63c36eef4fd31fc9aa49415b3b602e930dc7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xkeyC",
+        "repo": "ovrport",
+        "rev": "a80c63c36eef4fd31fc9aa49415b3b602e930dc7",
+        "type": "github"
+      }
+    },
     "pico-connect-linux": {
       "inputs": {
         "nixpkgs": [
@@ -487,6 +508,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-xr": "nixpkgs-xr",
+        "ovrport": "ovrport",
         "pico-connect-linux": "pico-connect-linux",
         "private": "private",
         "spatial-audio-linux": "spatial-audio-linux",

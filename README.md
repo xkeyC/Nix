@@ -52,6 +52,7 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `vr/vivehub.nix` | VIVE Hub：VIVE Ultimate Tracker 的配对、建图和姿态 SDK，含 dongle 的 udev 权限规则 |
 | `vr/papertracker.nix` | PaperTracker 面捕/眼追，用 GE-Proton 运行，首次启动自动安装 |
 | `vr/truegear.nix` | TrueGear Player：触介体感服控制面板、BLE 后台守护进程（`truegear-daemon` 用户服务，按需启动）与效果编辑器 |
+| `vr/venture.nix` | Venture：Meta Quest PC VR 模拟器（OpenXR / SteamVR），经 `steamvr-netns` 兼容 UU 网络命名空间 |
 
 ## RTX 4090 解锁
 
@@ -86,6 +87,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.35.2 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 | [TrueGear Player](https://truegear.cn/linuxDownload) | 1.25 | 触介体感服控制面板、BLE 守护进程与效果编辑器 | nixpkgs 没有；上游只提供闭源预编译包（.NET 单文件），放进 FHS 环境运行 |
+| [Venture](https://github.com/Villagers654/Venture) | 0.3.0-rc.2.1 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
 
 打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
 

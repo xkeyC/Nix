@@ -22,7 +22,7 @@
     ./power-management.nix # 禁用睡眠/休眠，保留 KDE 自动关屏
     ./flclash-tun.nix  # FlClash TUN 模式的特权 Helper
     ./gaming.nix       # Steam 与 DW-Proton、GE-Proton 兼容工具
-    ./uuplugin.nix     # UU 主机加速（独立网络命名空间，「Steam（UU 加速）」快捷方式）
+    ./uu-accel.nix     # 网易 UU 加速器（WE-Proton wintun 路由模式 + 独立网络命名空间 uu）
     ./qbittorrent.nix  # qBittorrent Enhanced Edition（独立网络命名空间 qbit，不走 FlClash TUN）
     ./chaos-hdr.nix    # NVIDIA TrueHDR KWin 特效（给 SDR 游戏窗口做 HDR）
     ./flydigi-linux.nix # 飞智 APEX 5 力回馈扳机（官方 mod）与 DS 模式

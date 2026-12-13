@@ -32,6 +32,34 @@ let
       wrapProgram "$out/bin/rsi-launcher" --append-flags "--disable-gpu"
     '';
   };
+  # 在 uu 网络命名空间里启动 RSI Launcher，供联机游玩时吃 UU 加速器路由；
+  # 原「RSI Launcher」留在宿主网络，方便更新大文件时走宿主代理（mcdn）。
+  rsiLauncherUu = pkgs.writeShellApplication {
+    name = "rsi-launcher-uu";
+    runtimeInputs = with pkgs; [ coreutils iproute2 libnotify ];
+    text = ''
+      fail() {
+        echo "rsi-launcher-uu: $1" >&2
+        notify-send -a rsi-launcher-uu -i rsi-launcher "RSI Launcher（UU 加速）" "$1" || true
+        exit 1
+      }
+
+      [ -e /run/netns/uu ] || fail "网络命名空间 uu 不存在，见 systemctl status uu-netns。"
+      for _ in $(seq 15); do
+        [ -n "$(/run/wrappers/bin/uu-netns ip -4 route show default)" ] && break
+        sleep 1
+      done
+      [ -n "$(/run/wrappers/bin/uu-netns ip -4 route show default)" ] || fail "uu 空间没拿到 IP，见 journalctl -u uu-netns-dhcp。"
+
+      # 跳过宿主 KDE kioslaverc 的 127.0.0.1:7890 代理。
+      export auto_proxy="" AUTO_PROXY=""
+      export http_proxy="" https_proxy="" all_proxy=""
+      export HTTP_PROXY="" HTTPS_PROXY="" ALL_PROXY=""
+      export no_proxy="*" NO_PROXY="*"
+
+      exec /run/wrappers/bin/uu-netns ${rsiLauncher}/bin/rsi-launcher "$@"
+    '';
+  };
   # 内核把 core 通过管道交给它；Wine 进程直接丢弃，其余照常转给 systemd-coredump。
   # 第一个参数是 %P（全局 PID），崩溃进程在管道读完前不会被回收，/proc/PID/exe 还在。
   # Wine 进程的 exe 是 wine64-preloader / wine（comm 才是 .exe 名），容器里路径可能不同，按文件名和 lib/wine 匹配。
@@ -80,6 +108,15 @@ in
     dwproton
     dwprotonExplorer
     rsiLauncher
+    rsiLauncherUu
+    (pkgs.makeDesktopItem {
+      name = "rsi-launcher-uu";
+      desktopName = "RSI Launcher（UU 加速）";
+      comment = "在独立网络命名空间 uu 里运行 RSI Launcher，共享 UU 加速器路由";
+      exec = "rsi-launcher-uu %U";
+      icon = "rsi-launcher";
+      categories = [ "Game" ];
+    })
   ];
 
   # Steam 的着色器预缓存是关着的（不下载也不上传），NVIDIA 驱动缓存于是落在 ~/.cache/nvidia。

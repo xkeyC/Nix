@@ -43,7 +43,7 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `home-manager.nix` | 用户软件：QQ（`/mnt/data` 没挂载时不启动）、FlClash、Claude Code、Codex |
 | `uu-remote.nix` | UU 远程被控端，以及开机自动登录 |
 | `sunshine.nix` | Sunshine 游戏串流，随图形会话启动；管理页面 `https://localhost:47990`，日志 `journalctl --user -u sunshine -f` |
-| `uuplugin.nix` | UU 主机加速，运行在独立的网络命名空间。「Steam（UU 加速）」快捷方式把 Steam 放进这个空间，只加速 Steam；原来的 Steam 快捷方式不受影响 |
+| `uu-accel.nix` | 网易 UU Windows 加速器（WE-Proton 内置 wintun 路由模式），运行在独立的网络命名空间 uu；提供「网易 UU 加速器」和「Steam（UU 加速）」两个独立快捷方式，游戏兼容层不受限 |
 | `chaos-hdr.nix` | 把 SDR 游戏画面转成 HDR 的 KWin 特效（RTX HDR，着色器引擎作备用） |
 | `dlss5vklayer.nix` | DLSS 5 Neural Rendering 的游戏插件 |
 | `browser-hdr-video.nix` | Brave 播放 HDR 视频：给 KWin 打补丁，不再截掉 Chromium 的 HDR 高光；Brave 开 NVIDIA VA-API 硬解（B 站 HEVC / HDR） |
@@ -79,7 +79,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | 软件 | 版本 | 用途 | 为什么自己打包 |
 |---|---|---|---|
 | [uu-remote-linux](https://github.com/VallierDev/uu-remote-linux) | 0.2.82 | 用官方 UU 远程客户端控制这台电脑（非官方被控端），附带一个 Linux 控制端 | nixpkgs 没有。用上游 flake 自带的打包和模块，另加补丁：KDE 下只共享一块显示器、控制端中文字体 |
-| [uuplugin](https://uu.163.com/) | 14.14.4 | UU 主机加速的 Steam Deck 插件 | nixpkgs 没有；上游只提供闭源压缩包 |
+| [WE-Proton](https://github.com/SHORiN-KiWATA/we-proton) | we-proton-ge11-14-34 | 带内置 wintun 与路由补丁的定制 Proton，用于运行 Windows 游戏加速器 | nixpkgs 没有；直接打包上游 release 压缩包 |
 | [Chaos HDR](https://github.com/xkeyC/chaos-hdr) | 0.5.0（fork） | 用 NVIDIA TrueHDR 把 SDR 游戏转成 HDR，失败时换用着色器引擎，Alt+Z 打开控制面板 | nixpkgs 没有；上游只提供 Arch 安装脚本。fork 增加了备用引擎和更多画面选项 |
 | [DLSS5VKLayer](https://github.com/bmitch87/DLSS5VKLayer) | 0.3.2-1 | 在 Linux 游戏里使用 DLSS 5 Neural Rendering | nixpkgs 没有 |
 | [FlClash](https://github.com/chen08209/FlClash) | 0.9.3 | Clash Meta 代理客户端 | nixpkgs 没有 |

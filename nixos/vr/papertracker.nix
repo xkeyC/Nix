@@ -19,7 +19,7 @@
 #   * KDE 两块屏都是 200% 缩放，wine 默认 96 DPI，窗口会缩成一小块，这里设成 192。
 #
 # Steam 用「Steam（UU 加速）」启动时，SteamVR 和 VRChat 在网络命名空间 uu 里，启动器经 steamvr-netns
-# 跟进去（要在 Steam 之后启动）。这时设备的 UDP 45454 由 uu 空间的防火墙放行，见 uuplugin.nix。
+# 跟进去（要在 Steam 之后启动）。这时设备的 UDP 45454 由 uu 空间的防火墙放行，见 uu-accel.nix。
 { pkgs, steamvrNetns, ... }:
 
 let

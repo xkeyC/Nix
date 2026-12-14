@@ -235,6 +235,27 @@
         "type": "github"
       }
     },
+    "immersive-vr": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797261657,
+        "narHash": "sha256-xMnSdDphsD/siJDcp1dRtO5+0dunhIuosOTfvxgn6Fs=",
+        "owner": "xkeyC",
+        "repo": "ImmersiveVR",
+        "rev": "5650c39136082d674396a9433d82d6e56475424e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xkeyC",
+        "repo": "ImmersiveVR",
+        "rev": "5650c39136082d674396a9433d82d6e56475424e",
+        "type": "github"
+      }
+    },
     "linuxqq-wayland-fix": {
       "inputs": {
         "nixpkgs": [
@@ -502,6 +523,7 @@
         "chaos-hdr": "chaos-hdr",
         "flydigi-linux": "flydigi-linux",
         "home-manager": "home-manager",
+        "immersive-vr": "immersive-vr",
         "linuxqq-wayland-fix": "linuxqq-wayland-fix",
         "nix-citizen": "nix-citizen",
         "nix-index-database": "nix-index-database",

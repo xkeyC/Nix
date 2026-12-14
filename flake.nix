@@ -82,6 +82,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # ImmersiveVR：实时 2D 转 3D VR 桌面串流服务端（HDR10 / Pico 深度 / 10-300 Mbps）与原生 OpenXR PCVR 客户端，
+    # 打包（含 CUDA 13 + cuDNN 9 + TensorRT 10.16 + ORT 1.30 + models-v0.0.2）和 NixOS 模块在它自己的 flake 里。
+    # 升级：修改 url 里的提交号，再执行 `nix flake update immersive-vr`。
+    immersive-vr = {
+      url = "github:xkeyC/ImmersiveVR/5650c39136082d674396a9433d82d6e56475424e";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # uu-remote-linux（非官方 UU 远程被控端）：用上游自带的 Nix 打包和 NixOS 模块，本地补丁在 nixos/uu-remote.nix 叠加。
     # 锁定在发布 tag v0.2.82。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
     uu-remote-linux = {

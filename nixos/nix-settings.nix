@@ -6,6 +6,9 @@
   programs.nix-index-database.comma.enable = true;
   nixpkgs.config.allowUnfree = true;
   nix.settings = {
+    # 写入 store 时自动对相同文件建立硬链接去重，与 Btrfs zstd 压缩叠加省空间。
+    auto-optimise-store = true;
+
     # 国内镜像经常卡住，直连官方缓存更快，已去掉。
     substituters = [
       "https://nix-citizen.cachix.org?priority=34"

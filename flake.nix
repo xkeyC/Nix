@@ -91,9 +91,9 @@
     };
 
     # uu-remote-linux（非官方 UU 远程被控端）：用上游自带的 Nix 打包和 NixOS 模块，本地补丁在 nixos/uu-remote.nix 叠加。
-    # 锁定在发布 tag v0.2.82。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
+    # 锁定在发布 tag v0.2.85。升级：修改 url 里的提交号，再执行 `nix flake update uu-remote-linux`。
     uu-remote-linux = {
-      url = "github:VallierDev/uu-remote-linux/59616e11c89fb717198a7adb105cadbf12336702";
+      url = "github:VallierDev/uu-remote-linux/cea37f4b96895e60ee6c63b6df53dc2a78ddd6e5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -655,17 +655,17 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1796793418,
-        "narHash": "sha256-4uZshTceik6SijilODKQlu8hTPx31Arx91fZ/aT7nrw=",
+        "lastModified": 1797257808,
+        "narHash": "sha256-xRXF+Vu3MNAWSBCfxOP04xFM0OWjqa/4ydRntsLWVoA=",
         "owner": "VallierDev",
         "repo": "uu-remote-linux",
-        "rev": "59616e11c89fb717198a7adb105cadbf12336702",
+        "rev": "cea37f4b96895e60ee6c63b6df53dc2a78ddd6e5",
         "type": "github"
       },
       "original": {
         "owner": "VallierDev",
         "repo": "uu-remote-linux",
-        "rev": "59616e11c89fb717198a7adb105cadbf12336702",
+        "rev": "cea37f4b96895e60ee6c63b6df53dc2a78ddd6e5",
         "type": "github"
       }
     },

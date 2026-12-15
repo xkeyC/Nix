@@ -7,6 +7,7 @@
 #   * Codex CLI（命令 codex；Rust 实现）
 #   * Antigravity CLI（命令 agy；官方二进制，打包来自 antigravity-nix flake）
 #   * DSH Tauri（DeepSeek Harness 桌面版，上游 deb；打包见 packages/dsh-tauri.nix）
+#   * Orca（并行跑编码 Agent 的 IDE，上游 deb；打包见 packages/orca.nix，命令 orca-ide）
 #
 # 都放在用户 profile 里（/etc/profiles/per-user/xkeyc/bin），不放进系统包集合。
 { config, lib, pkgs, inputs, ... }:
@@ -14,6 +15,7 @@
 let
   flclash = pkgs.callPackage ./packages/flclash.nix { };
   dsh-tauri = pkgs.callPackage ./packages/dsh-tauri.nix { };
+  orca-ide = pkgs.callPackage ./packages/orca.nix { };
 
   # nixos-unstable 的 codex 0.167.0 编译失败（nixpkgs#585124：cargoSetupHook 强制用系统 AWS-LC，包里没给），
   # master 的 0.167.1 已修且有 cache。unstable 的版本比 master 旧时取 master 的，追上后自动回到 unstable。
@@ -69,6 +71,7 @@ in
         codex
         inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
         dsh-tauri
+        orca-ide
       ];
     }
   ];

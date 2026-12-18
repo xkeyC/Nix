@@ -7,6 +7,9 @@
     enable = true;
     enableQt5Integration = true;
   };
+  # KDE Ark 已内置 kerfuffle_clirar 插件，运行时通过 PATH 调用 rar / unrar 读写 RAR（含 RAR5、加密与分卷）；
+  # pkgs.rar 同时包含 rar 和 unrar 两个可执行文件，避免与 pkgs.unrar 在 system-path 中冲突。
+  environment.systemPackages = [ pkgs.rar ];
   programs.xwayland.enable = true;
   programs.obs-studio = {
     enable = true;

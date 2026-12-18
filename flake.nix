@@ -21,7 +21,6 @@
         ./hardware-configuration.nix
         ./configuration.nix
         ./llm.nix
-        ./halogen.nix
         ./gufo.nix
         ./xprobe.nix
       ];

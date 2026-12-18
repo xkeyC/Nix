@@ -1,14 +1,11 @@
-# Gufo：开源推理服务（OpenAI / Anthropic 兼容 API），和 halogen 轮流占用 :8731。
-# 两个引擎的内存装不下同时跑；`local.llmEngine` 决定开机启动哪个，另一个只定义、不自启，
-# 切换：systemctl stop <当前>，systemctl start <另一个>（两个服务互相 Conflicts）。
+# Gufo：开源推理服务（OpenAI / Anthropic 兼容 API），:8731。
 #
 # 模型：huihui v2 补丁（模式 2：ssm_out + attn_output + ffn_down_shexp，96 个 Q8_0 张量）
 # 打在官方 unsloth UD-Q4_K_XL（rev d9620119）上，其余张量与官方逐位相同；生成方法见
 # /srv/models/huihui-v2-patch。Gufo F32 参照：KL 0.091（官方 0.034），top-1 92.0%（95.1%）。
 # MTP 头和视觉塔用官方的（与去拒答无关）。
 #
-# 入站：halogen.nix 里 mangle 的 halogen-ingress 已按 :8731 限制只放局域网和 tailnet；
-# 这里再在 nixos-fw 放行同样的来源（Gufo 是宿主机进程，要经过 INPUT）。
+# 入站：nixos-fw 只放行局域网和 tailnet（Gufo 是宿主机进程，要经过 INPUT）。
 # Gufo 没有鉴权；它也不需要出站，用 systemd 的 IP 过滤只允许本机、局域网和 tailnet。
 { config, lib, inputs, pkgs, ... }:
 
@@ -21,12 +18,6 @@ let
   allowed = [ "192.168.0.0/16" "100.64.0.0/10" ];
 in
 {
-  options.local.llmEngine = lib.mkOption {
-    type = lib.types.enum [ "halogen" "gufo" ];
-    default = "gufo";
-    description = "开机启动的推理引擎（两者都监听 :8731，不能同时运行）。";
-  };
-
   config = {
     users.users.gufo = {
       isSystemUser = true;
@@ -50,8 +41,7 @@ in
 
     systemd.services.gufo = {
       description = "Gufo LLM server (Qwen3.8 Flash-Next, huihui v2 abliterated) on :${toString port}";
-      wantedBy = lib.mkIf (config.local.llmEngine == "gufo") [ "multi-user.target" ];
-      conflicts = [ "podman-halogen.service" ];
+      wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" "systemd-tmpfiles-setup.service" ];
       wants = [ "network-online.target" ];
       serviceConfig = {
@@ -59,7 +49,7 @@ in
         Group = "gufo";
         StateDirectory = "gufo";
         Environment = [ "HOME=/var/lib/gufo" ];
-        # 别名 halogen-qwen3.8-flash-next：AstrBot 的 provider 用这个模型名，切引擎不用改配置。
+        # 别名 halogen-qwen3.8-flash-next：AstrBot 的 provider 还在用这个模型名（halogen 已移除）。
         # 会话 4 路（与 halogen 一致）；每个会话按 262k 预留状态，超出内存时 Flash-Next 会共享/排队。
         # 默认值对齐 halogen：思考 low、输出上限 16384（含思考）；采样用 Gufo 的 Qwen 思考预设。
         # 思考预算 14000：思考到这里强制结束，给回答留约 2400 token（halogen 的 answer room 是 15%）。

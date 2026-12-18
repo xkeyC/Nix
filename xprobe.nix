@@ -14,12 +14,12 @@ in
 {
   systemd.services.xprobe-agent = {
     path = [ pkgs.systemd ]; # journalctl
-    description = "xprobe agent (host metrics + halogen load for the xprobe hub)";
+    description = "xprobe agent (host metrics + inference load for the xprobe hub)";
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
-    after = [ "network-online.target" "podman-halogen.service" ];
+    after = [ "network-online.target" "gufo.service" ];
     serviceConfig = {
-      # 推理服务：halogen 的 /metrics、/health、/cache（经 podman 发布的 8731，本机访问不受入站限制）。
+      # 推理服务：:8731 的 /metrics、/health、/cache（现在是 Gufo；-halogen 只是 agent 的参数名）。
       # 累计 token（跨 halogen 和 agent 重启）存在 StateDirectory，每分钟写一次。
       ExecStart = "/srv/xprobe/xprobe agent -listen :${toString port} -token-file %d/token -halogen http://127.0.0.1:8731 -state-dir %S/xprobe-agent -gufo-unit gufo";
       # 恢复次数（会话 / 内存 / SSD / 未命中）从 Gufo 的日志读，每 10 分钟一次：要能读 journal。

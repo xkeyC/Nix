@@ -1,4 +1,6 @@
-# Gufo：开源推理服务（OpenAI / Anthropic 兼容 API），:8731。
+# Gufo：开源推理服务（OpenAI / Anthropic 兼容 API），:8731。和 nemochonk.nix 轮流占用这个端口：
+# 内存装不下两个模型；`local.llmEngine` 决定开机启动哪个，另一个只定义、不自启。
+# 切换：systemctl stop <当前>，systemctl start <另一个>（两个服务互相 Conflicts）。
 #
 # 模型：huihui v2 补丁（模式 2：ssm_out + attn_output + ffn_down_shexp，96 个 Q8_0 张量）
 # 打在官方 unsloth UD-Q4_K_XL（rev d9620119）上，其余张量与官方逐位相同；生成方法见
@@ -18,6 +20,12 @@ let
   allowed = [ "192.168.0.0/16" "100.64.0.0/10" ];
 in
 {
+  options.local.llmEngine = lib.mkOption {
+    type = lib.types.enum [ "qwen" "nemochonk" ];
+    default = "qwen";
+    description = "开机启动的模型：qwen（gufo.service）或 nemochonk（gufo-nemochonk.service），都在 :8731。";
+  };
+
   config = {
     users.users.gufo = {
       isSystemUser = true;
@@ -41,7 +49,8 @@ in
 
     systemd.services.gufo = {
       description = "Gufo LLM server (Qwen3.8 Flash-Next, huihui v2 abliterated) on :${toString port}";
-      wantedBy = [ "multi-user.target" ];
+      wantedBy = lib.mkIf (config.local.llmEngine == "qwen") [ "multi-user.target" ];
+      conflicts = [ "gufo-nemochonk.service" ];
       after = [ "network-online.target" "systemd-tmpfiles-setup.service" ];
       wants = [ "network-online.target" ];
       serviceConfig = {

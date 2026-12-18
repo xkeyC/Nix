@@ -35,11 +35,16 @@ in
       Group = "gufo";
       StateDirectory = "gufo";
       Environment = [ "HOME=/var/lib/gufo" ];
-      # 上下文 262k（扩展实测 243k 的大海捞针能找到）；思考默认 low，和 Qwen 服务一致；输出上限 16384（含思考）。
+      # 不认识的模型名也用本模型回答（同 gufo.nix），切换引擎后客户端不用改模型名。
+      # 上下文 262k（扩展实测 243k 的大海捞针能找到）；思考默认 low，和 Qwen 服务一致。
+      # 思考按强度动态预算（--reasoning-budget-by-effort，fork 补丁）：请求没给预算时，预算 = 输出上限 × 比例，
+      # max 50%、xhigh 45%、high 40%、medium 25%、low 10%、minimal 5%（至少 1024）。不设 --max-tokens：
+      # 请求没给 max_tokens 时输出上限就是剩余上下文（262k − 提示），比如 low、提示 12 万 → 预算约 1.4 万。
+      # 没有思考预算时，大任务会把输出全耗在思考里（low 已是模型最低档），Codex 截断后重发同一请求直到整轮超时。
       ExecStart = lib.concatStringsSep " " [
         "${gufo}/bin/gufo serve llm --host 0.0.0.0 --port ${toString port}"
-        "--model ${model} --speculative mtp --served-model-name nemochonk-nano-95b-a7b"
-        "--context 262144 --sessions 4 --max-tokens 16384 --reasoning-effort low"
+        "--model ${model} --speculative mtp --served-model-name nemochonk-nano-95b-a7b --accept-any-model"
+        "--context 262144 --sessions 4 --reasoning-effort low --reasoning-budget-by-effort"
         "--cache-disk /srv/cache/gufo-nemochonk --cache-disk-bytes 68719476736"
         "--stall-timeout-ms 600000 --max-request-bytes 67108864"
       ];

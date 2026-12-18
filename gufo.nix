@@ -58,16 +58,19 @@ in
         Group = "gufo";
         StateDirectory = "gufo";
         Environment = [ "HOME=/var/lib/gufo" ];
-        # 别名 halogen-qwen3.8-flash-next：AstrBot 的 provider 还在用这个模型名（halogen 已移除）。
-        # 会话 4 路（与 halogen 一致）；每个会话按 262k 预留状态，超出内存时 Flash-Next 会共享/排队。
-        # 默认值对齐 halogen：思考 low、输出上限 16384（含思考）；采样用 Gufo 的 Qwen 思考预设。
-        # 思考预算 14000：思考到这里强制结束，给回答留约 2400 token（halogen 的 answer room 是 15%）。
+        # --accept-any-model：请求里的模型名不认识时也用本模型回答（响应里报主名），
+        # 客户端写死旧名字（比如 halogen 时代的名字）或切换引擎后都不会 404。
+        # 会话 4 路；每个会话按 262k 预留状态，超出内存时 Flash-Next 会共享/排队。
+        # 思考默认 low；采样用 Gufo 的 Qwen 思考预设。
+        # 思考按强度动态预算（--reasoning-budget-by-effort，fork 补丁）：请求没给预算时，预算 = 输出上限 × 比例，
+        # max 50%、xhigh 45%、high 40%、medium 25%、low 10%、minimal 5%（至少 1024）。不设 --max-tokens：
+        # 请求没给 max_tokens 时输出上限就是剩余上下文（262k − 提示），比如 low、提示 12 万 → 预算约 1.4 万。
         # 请求体上限 64 MiB（默认 8 MiB）：Codex 每轮重发整段历史里的 base64 截图，攒多了会 413。
         ExecStart = lib.concatStringsSep " " [
           "${gufo}/bin/gufo serve llm --host 0.0.0.0 --port ${toString port}"
           "--model ${model} --mmproj ${mmproj} --speculative mtp --mtp-model ${mtp}"
-          "--served-model-name qwen3.8-flash-next-abliterated --served-model-name halogen-qwen3.8-flash-next"
-          "--context 262144 --sessions 4 --max-tokens 16384 --reasoning-effort low --reasoning-budget 14000"
+          "--served-model-name qwen3.8-flash-next-abliterated --accept-any-model"
+          "--context 262144 --sessions 4 --reasoning-effort low --reasoning-budget-by-effort"
           "--cache-disk /srv/cache/gufo --cache-disk-bytes 137438953472"
           "--stall-timeout-ms 600000 --max-request-bytes 67108864"
         ];

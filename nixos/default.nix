@@ -35,6 +35,7 @@
     ./vr               # SteamVR + Steam Link VR、PICO Connect、PaperTracker
     ./home-manager.nix # 用户级软件包（QQ / FlClash）与 Home Manager 设置
     ./dev-toolchains.nix # 开发工具链（Rust / Python / Node / Flutter / Go / C++）+ nix-ld
+    ./llm.nix          # 本地 LLM 推理服务（ninfer-all 用户级服务与多模型管理脚本）
   ];
 
   # 启用 flakes（nixos-rebuild 调用 nix 时会自带 nix-command/flakes 参数）。

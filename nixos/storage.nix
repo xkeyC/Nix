@@ -3,7 +3,8 @@
 # 用 Linux 7.1 起内核自带的新 ntfs 驱动（Namjae Jeon，原 NTFSPlus），不用 ntfs3：
 # 2026-10 在 ntfs3 下这两块盘反复出现 MFT / $Bitmap / 属性列表损坏，丢失过一个 2.9 GB 的 QQ 数据库。
 # errors=remount-ro：驱动发现元数据错误时把盘重新挂载为只读，防止在损坏的结构上继续写入。
-# 修盘用 ntfsprogs-plus 的 fsck.ntfs（先 -n 只读检查），或者 Windows 的 chkdsk /f。
+# 盘卡只读（强制重启、断电后 dirty）时运行 ntfs-fix-all（packages/ntfs-fix-all）：先在快照上演练修复、
+# 列出会丢弃的条目，确认后再修真盘并重新挂载。手动修盘用 ntfsprogs-plus 的 fsck.ntfs（先 -n 只读检查）。
 { pkgs, lib, ... }:
 
 let
@@ -60,6 +61,7 @@ in
 
   environment.systemPackages = [
     pkgs.ntfsprogs-plus
+    (pkgs.callPackage ./packages/ntfs-fix-all { })
     pkgs.cifs-utils
   ];
 }

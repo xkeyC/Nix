@@ -11,7 +11,6 @@
 , ntfs3g
 , util-linux
 , lvm2
-, psmisc
 , coreutils
 , systemd
 }:
@@ -19,7 +18,7 @@
 writers.writePython3Bin "ntfs-fix-all" {
   flakeIgnore = [ "E501" "W503" ];
   makeWrapperArgs = [
-    "--prefix" "PATH" ":" (lib.makeBinPath [ util-linux lvm2.bin psmisc coreutils systemd ])
+    "--prefix" "PATH" ":" (lib.makeBinPath [ util-linux lvm2.bin coreutils systemd ])
     "--set" "NTFS_FIX_ALL_NTFSCK" "${ntfsprogs-plus}/bin/ntfsck"
     "--set" "NTFS_FIX_ALL_NTFSFIX" "${ntfs3g}/bin/ntfsfix"
   ];

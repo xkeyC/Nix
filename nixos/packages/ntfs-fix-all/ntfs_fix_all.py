@@ -626,6 +626,7 @@ class Target:
         self.orphans_before = []
         self.dirty = False
         self.error = None
+        self.unmounted = False
 
 
 def fstab_ntfs():
@@ -694,55 +695,162 @@ def comm(pid):
         return "?"
 
 
-def holders(dev, mountpoint):
-    """[(pid, comm, why)] of processes keeping dev mounted or busy."""
-    out = {}
-    if mountpoint:
-        r = run(["fuser", "-m", mountpoint], check=False)
-        for tok in r.stdout.split():
-            pid = re.sub(r"\D", "", tok)
-            if pid:
-                out[int(pid)] = "打开了盘上的文件"
+def mountinfo(pid):
+    """[(major:minor, root, mountpoint, optional fields)] of a process's mount namespace."""
+    out = []
+    with open(f"/proc/{pid}/mountinfo") as f:
+        for line in f:
+            pre = line.split(" - ", 1)[0].split()
+            out.append((pre[2], unescape_octal(pre[3]), unescape_octal(pre[4]), pre[6:]))
+    return out
+
+
+def unescape_octal(s):
+    return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), s)
+
+
+def peer_groups(majmin):
+    """Peer groups ("shared:N") of our own mounts of the device: umount propagates to their copies."""
+    return {f[7:] for mm, _, _, opt in mountinfo("self") if mm == majmin for f in opt if f.startswith("shared:")}
+
+
+def ns_holders(dev):
+    """{mount ns: [pids]} of other mount namespaces whose mounts of dev will NOT go away with our umount.
+
+    Copies that are slaves or peers of our mount (most systemd services with a
+    private namespace) are unmounted by propagation and do not count.
+    Mounts made inside the namespace (bind mounts, unshare -m, bwrap) do.
+    """
     majmin = dev_numbers(dev)
+    groups = peer_groups(majmin)
     my_ns = os.readlink("/proc/self/ns/mnt")
+    out, checked = {}, {}
     for pid in filter(str.isdigit, os.listdir("/proc")):
         try:
-            if os.readlink(f"/proc/{pid}/ns/mnt") == my_ns:
+            ns = os.readlink(f"/proc/{pid}/ns/mnt")
+            if ns == my_ns:
                 continue
-            with open(f"/proc/{pid}/mountinfo") as f:
-                if any(line.split(" ", 3)[2] == majmin for line in f):
-                    out.setdefault(int(pid), "在另一个挂载命名空间里挂着这块盘")
+            if ns not in checked:
+                checked[ns] = any(
+                    mm == majmin and not any(f.split(":", 1)[1] in groups for f in opt
+                                             if f.startswith(("master:", "shared:")))
+                    for mm, _, _, opt in mountinfo(pid))
+            if checked[ns]:
+                out.setdefault(ns, []).append(int(pid))
+        except (OSError, IndexError):
+            continue
+    return out
+
+
+def file_holders(dev):
+    """{pid: what} of processes with a cwd, root, open file or mapping on dev."""
+    rdev = os.stat(dev).st_rdev
+    maj, mnr = os.major(rdev), os.minor(rdev)
+    maps_dev = f"{maj:02x}:{mnr:02x}"
+    me = os.getpid()
+    out = {}
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        if int(pid) == me:
+            continue
+        try:
+            for link, what in (("cwd", "当前目录在盘上"), ("root", "根目录在盘上")):
+                try:
+                    if os.stat(f"/proc/{pid}/{link}").st_dev == rdev:
+                        out[int(pid)] = what
+                except OSError:
+                    pass
+            if int(pid) in out:
+                continue
+            for fd in os.listdir(f"/proc/{pid}/fd"):
+                try:
+                    if os.stat(f"/proc/{pid}/fd/{fd}").st_dev == rdev:
+                        out[int(pid)] = "打开了盘上的文件：" + os.readlink(f"/proc/{pid}/fd/{fd}")
+                        break
+                except OSError:
+                    pass
+            if int(pid) in out:
+                continue
+            with open(f"/proc/{pid}/maps") as f:
+                for line in f:
+                    parts = line.split(None, 5)
+                    if len(parts) > 3 and parts[3] == maps_dev:
+                        out[int(pid)] = "映射了盘上的文件：" + (parts[5].strip() if len(parts) > 5 else "")
+                        break
         except OSError:
             continue
-    return sorted((pid, comm(pid), why) for pid, why in out.items())
+    return out
+
+
+def describe_holders(t, files, namespaces):
+    say("这块盘还被占着：", t.label)
+    for pid, what in sorted(files.items()):
+        say(f"  进程 {pid:<8} {comm(pid):<16} {what}", t.label)
+    for ns, pids in namespaces.items():
+        names = list(dict.fromkeys(comm(p) for p in pids))
+        more = f" 等 {len(names)} 种" if len(names) > 6 else ""
+        say(f"  挂载命名空间 {ns}（{len(pids)} 个进程：{'、'.join(names[:6])}{more}）里有这块盘的独立挂载", t.label)
+
+
+def ask_holders(t, files, namespaces):
+    """'retry', 'kill' or 'skip'."""
+    describe_holders(t, files, namespaces)
+    while True:
+        ans = input("关掉它们后按回车重试；k = 结束上面这些进程（SIGTERM）；s = 跳过这块盘：").strip().lower()
+        if ans in ("", "k", "s"):
+            break
+    if ans == "k":
+        for pid in list(files) + [p for ps in namespaces.values() for p in ps]:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        time.sleep(3)
+    return {"": "retry", "k": "kill", "s": "skip"}[ans]
 
 
 def release(t):
-    """Unmount t everywhere, asking the user to close what holds it. False to skip."""
+    """Unmount t everywhere, asking the user to close what holds it. False to skip.
+
+    Holders are looked for *before* unmounting, so a busy volume is left
+    mounted (read-only) while the user deals with them.
+    """
     while True:
-        mounted, _, target = mount_state(t.dev)
-        if mounted:
-            r = run(["umount", target], check=False)
-            if r.returncode != 0:
-                say(f"umount {target}: {r.stderr.strip()}", t.label)
-        if not mount_state(t.dev)[0] and not device_claimed(t.dev):
-            return True
-        hs = holders(t.dev, t.mountpoint)
-        say("还有进程占着这块盘：", t.label)
-        for pid, name, why in hs:
-            say(f"  {pid:>8}  {name:<20} {why}", t.label)
-        if not hs:
-            say("  （找不到占用者；可能是内核里残留的 superblock，重启后再修）", t.label)
-        ans = input("关掉它们后按回车重试；输入 k 结束这些进程（SIGTERM）；输入 s 跳过这块盘：").strip().lower()
-        if ans == "s":
+        namespaces = ns_holders(t.dev)
+        files = file_holders(t.dev)
+        if not namespaces and not files:
+            break
+        if ask_holders(t, files, namespaces) == "skip":
             return False
-        if ans == "k":
-            for pid, _, _ in hs:
-                try:
-                    os.kill(pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-            time.sleep(3)
+    mounted, _, target = mount_state(t.dev)
+    if mounted:
+        r = run(["umount", target], check=False)
+        if r.returncode != 0:
+            say(f"umount 失败：{r.stderr.strip()}", t.label)
+            return release(t) if ask_holders(t, file_holders(t.dev), ns_holders(t.dev)) != "skip" else False
+    t.unmounted = True
+    for _ in range(10):
+        if not device_claimed(t.dev):
+            return True
+        time.sleep(0.5)
+    while device_claimed(t.dev):
+        namespaces = {ns: p for ns, p in ns_holders(t.dev).items()}
+        if not namespaces:
+            say("卸载后设备仍被占用，但找不到占用者（可能是内核里残留的 superblock，重启后再修）", t.label)
+            restore_mount(t)
+            return False
+        if ask_holders(t, {}, namespaces) == "skip":
+            restore_mount(t)
+            return False
+    return True
+
+
+def restore_mount(t):
+    """Put a volume we unmounted back (the kernel mounts a dirty volume read-only)."""
+    if getattr(t, "unmounted", False) and t.mountpoint and not mount_state(t.dev)[0]:
+        remount(t)
+        r = run(["mount", t.mountpoint], check=False)
+        say("已重新挂载（只读）" if r.returncode == 0 else f"重新挂载失败：{r.stderr.strip()}", t.label)
+    t.unmounted = False
 
 
 # --------------------------------------------------------------------------
@@ -961,6 +1069,8 @@ def main():
     os.makedirs(workdir, exist_ok=True)
 
     targets = resolve_targets(args)
+    if not args.image:
+        os.chdir("/")  # our own cwd must not keep a volume busy
     if not targets:
         raise SystemExit("fstab 里没有 NTFS 卷")
     todo = []
@@ -1016,11 +1126,17 @@ def main():
         return 1
 
     ready = []
-    for t in fixable:
-        if t.image or release(t):
-            ready.append(t)
-        else:
-            say("跳过", t.label)
+    try:
+        for t in fixable:
+            if t.image or release(t):
+                ready.append(t)
+            else:
+                say("跳过", t.label)
+    except (KeyboardInterrupt, EOFError):
+        say("\n中断：把已卸载的盘挂回去，真盘没有改动")
+        for t in fixable:
+            restore_mount(t)
+        return 130
 
     def fix(t):
         if not needs_repair(t):

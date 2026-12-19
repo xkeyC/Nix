@@ -3,9 +3,9 @@
 
   inputs = {
     # 与当前 nixos-unstable channel 相同的 nixpkgs 提交
-    # （nixos-version = 27.05.20261206.f13cc22）。
+    # （nixos-unstable 23bf328）。
     # 升级 nixpkgs：`nix flake update nixpkgs`，然后 `sudo nixos-rebuild switch`。
-    nixpkgs.url = "github:NixOS/nixpkgs/f13cc2263db2091fb4650f8029eb334455cbde33";
+    nixpkgs.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
 
     # comma 的预构建命令索引；更新数据库：nix flake update nix-index-database。
     nix-index-database = {
@@ -14,12 +14,12 @@
     };
 
     # 只用来取比 nixos-unstable 新的个别包：configuration.nix 读这里的 kernels-org.json，同一分支上比 nixos-unstable 新就用它的
-    # 版本号和 hash（内核本来就因 ntfs 补丁在本地编译，channel 落后时不用干等）；home-manager.nix 的 codex 同理。
+    # 版本号和 hash（只在内核带 ntfs 补丁、反正要本地编译时才用，channel 落后时不用干等）。
     # 其余包仍来自上面的 nixpkgs，有 cache。
     # 升级：把提交号换成 master 最新提交（git ls-remote https://github.com/NixOS/nixpkgs refs/heads/master），
     # 再执行 `nix flake update nixpkgs-master`。
     nixpkgs-master = {
-      url = "github:NixOS/nixpkgs/0065b2d636400bab7f9c8c9cd30b8a94fa435fa5";
+      url = "github:NixOS/nixpkgs/5340fb92eac110d69565625f2d0199bd74f00fd8";
       flake = false;
     };
 
@@ -35,7 +35,7 @@
     # 都用 flake = false 按源码目录导入，行为与原来直接 import 相同。
     # 升级：修改 url 里的提交号（或者去掉提交号，再执行 `nix flake update <名字>`）。
     home-manager = {
-      url = "github:nix-community/home-manager/24e60be4c1e46ad242ef55631be1eabcb5f4065e";
+      url = "github:nix-community/home-manager/6249d08823f93dc35cb6fdfaeab58acce9de216a";
       flake = false;
     };
 
@@ -71,14 +71,14 @@
     # DP-VR 用的 KWin 补丁也从这里取（patches/kwin/，见 nixos/browser-hdr-video.nix）。
     # 升级：修改 url 里的提交号，再执行 `nix flake update pico-connect-linux`。
     pico-connect-linux = {
-      url = "github:xkeyC/pico-connect-linux/66d53c93e9455b4fde1189c937f69bd531cae857";
+      url = "github:xkeyC/pico-connect-linux/b7c73ad926239eb40a9d94e62d22dd7aa7d11c74";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # ovrport：Quest APK 移植补丁工具（带 PICO Space Pro 兼容修复与 Linux 文件选择器修复），打包在它自己的 flake 里。
     # 升级：修改 url 里的提交号，再执行 `nix flake update ovrport`。
     ovrport = {
-      url = "github:xkeyC/ovrport/a80c63c36eef4fd31fc9aa49415b3b602e930dc7";
+      url = "github:xkeyC/ovrport/355a736dae82a1f8a3c4ad79fe845fa1639e5ee4";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -86,7 +86,7 @@
     # 打包（含 CUDA 13 + cuDNN 9 + TensorRT 10.16 + ORT 1.30 + models-v0.0.2）和 NixOS 模块在它自己的 flake 里。
     # 升级：修改 url 里的提交号，再执行 `nix flake update immersive-vr`。
     immersive-vr = {
-      url = "github:xkeyC/ImmersiveVR/5650c39136082d674396a9433d82d6e56475424e";
+      url = "github:xkeyC/ImmersiveVR/454ae2307679e6da0e517b69c57cc6d24b26f3bb";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -108,14 +108,14 @@
     # Google Antigravity 的 Nix 打包，只用其中的 CLI（命令 agy，Gemini CLI 的后继），见 nixos/home-manager.nix。
     # 上游每天自动跟进新版本。升级：修改 url 里的提交号，再执行 `nix flake update antigravity-nix`。
     antigravity-nix = {
-      url = "github:jacopone/antigravity-nix/866f442c195bb38b85c535864b737710f01bafaf";
+      url = "github:jacopone/antigravity-nix/052550d077a537af5e9380817d3e2ce2eb2be9d5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # nixpkgs-xr：只取其中的 proton-rtsp-bin（VRChat 直播流 / 视频播放器补丁的 Proton），见 nixos/vr/proton-rtsp.nix。
     # 升级：修改 url 里的提交号，再执行 `nix flake update nixpkgs-xr`。
     nixpkgs-xr = {
-      url = "github:nix-community/nixpkgs-xr/ca988f0537c1a04e4d02673ede5b50a2922c83ea";
+      url = "github:nix-community/nixpkgs-xr/f72ffdfe1fb795b19e9f3051364ce1523cb879d4";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

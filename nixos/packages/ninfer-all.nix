@@ -19,16 +19,16 @@
 
 stdenv.mkDerivation (finalAttrs:
 let
-  commit = "dd1533c3feec";
+  commit = "6da936a12c67";
   archiveName = "ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-${commit}";
 in
 {
   pname = "ninfer-all";
-  version = "2026-12-18.9";
+  version = "2026-12-19.4";
 
   src = fetchurl {
     url = "https://github.com/iamwavecut/ninfer-all/releases/download/${finalAttrs.version}/${archiveName}.tar.zst.001";
-    hash = "sha256-4FsPbB0USROCuzKrw9B/nK07SfLdTGbivyDoFlWU5Gg=";
+    hash = "sha256-xkj9RmDOhG6depPbEUtM5u1dmrZTmixkWJoS9NeQs74=";
   };
 
   nativeBuildInputs = [

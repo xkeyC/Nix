@@ -20,8 +20,7 @@
     feishu
 
     # larp（LarpCity，Xbox 版游戏兼容层，见 /mnt/application/Games/gta6）在 Linux 上经 Proton 运行，
-    # linux/run.sh 需要 umu-run 在 PATH 上。papertracker 已用到 pkgs.umu-launcher，
-    # 这里装进用户 profile 以便直接调用。
+    # linux/run.sh 需要 umu-run 在 PATH 上。
     umu-launcher
   ];
 

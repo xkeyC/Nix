@@ -50,7 +50,7 @@
 
 let
   pname = "dsh-tauri";
-  version = "0.35.2";
+  version = "0.38.1";
 
   unwrapped = stdenvNoCC.mkDerivation {
     pname = "${pname}-unwrapped";
@@ -58,7 +58,7 @@ let
 
     src = fetchurl {
       url = "https://github.com/dsh-tauri/deepseek-harness-desktop/releases/download/v${version}/Deepseek.Harness.Desktop_${version}_amd64.deb";
-      hash = "sha256-6PTyzhTUmE5jow85yDFvz3w9W8khnwuQ9Om1Joq/s4w=";
+      hash = "sha256-mpNVwst7s44hmXA5i/erUzYCgqQIaowkI6JWTNzo+Ng=";
     };
 
     nativeBuildInputs = [ dpkg patchelf ];

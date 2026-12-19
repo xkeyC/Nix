@@ -7,7 +7,6 @@
     ./pico-connect.nix # PICO Connect Linux（PICO Space Pro 串流 / DP-VR 直连、防火墙放行、USB/uinput udev）
     ./immersive-vr.nix # ImmersiveVR：实时 2D 转 3D 桌面串流服务端（DRM/KMS 特权 wrapper + 13256 端口 + 模型/TRT 运行时）
     ./ovrport.nix      # ovrport：Meta Quest APK 移植工具（PICO Space Pro 兼容修复 + Linux 原生文件选择器）
-    ./papertracker.nix # PaperTracker 面捕/眼追（GE-Proton + umu，SteamVR 叠加层）
     ./vivehub.nix      # VIVE Hub：VIVE Ultimate Tracker 配对、建图，带姿态 SDK
     ./vrcx.nix         # VRCX：VRChat 好友/实例管理（上游 AppImage）
     ./truegear.nix     # TrueGear Player：触介体感服控制面板、BLE 守护进程与效果编辑器

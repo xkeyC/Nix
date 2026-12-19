@@ -1,7 +1,7 @@
 # ntfs 驱动补丁
 
 内核 7.1 起自带的新 ntfs 驱动（Namjae Jeon）的补丁，由 `nixos/storage.nix` 按文件名顺序全部加到
-`boot.kernelPatches`。基于 7.3.8，按顺序全部能用 `git apply` 干净打上（2026-12-09 验证；0001 已在 7.3.6 合入并删除，0039、0040 还没合入）。
+`boot.kernelPatches`。目前没有补丁：7.3.9 已包含全部本地补丁（2026-12-19 核对），目录和加载逻辑保留，以后需要时再放进来。
 
 ## 组成
 
@@ -11,9 +11,9 @@
   （按上游提交号逐个核对 ChangeLog-7.3.4），2026-11-11 升到 7.3.4 时删除。其中 `7823d72305f0`（trigger page_mkwrite
   for native 4Kn size extension）修了 ntfs_fallocate() 并发写入时丢数据（2026-11-04 qcow2 实测丢过），
   所以内核不要低于 7.3.4。
-- `0039`：本地补丁。进程等待目录或 inode 读取时被杀（kill、Ctrl+C、程序退出），读取返回 -EINTR，驱动把它当
+- `0039`（已删）：本地补丁。进程等待目录或 inode 读取时被杀（kill、Ctrl+C、程序退出），读取返回 -EINTR，驱动把它当
   卷错误（日志 “error code -4” 或 “Failed to read full index block”），整块盘变只读。
-- `0040`：本地补丁。元数据读取被致命信号打断（返回 -EINTR）时，驱动报卷错误、整块盘变只读；如果读取发生在更新
+- `0040`（已删）：本地补丁。元数据读取被致命信号打断（返回 -EINTR）时，驱动报卷错误、整块盘变只读；如果读取发生在更新
   途中，更新还会停在一半：unlink() 释放簇和 MFT 记录、删除目录项时改目录索引、分配簇或 MFT 记录。日志
   “Failed to map first page (error -4)”、“Leaving inconsistent metadata”、“ntfs_index_remove(): Delete failed”、
   “ntfs_cluster_alloc(): ... (error -4)”、“Failed to map directory index page, error 4”。磁盘上会留下没释放的簇、
@@ -21,8 +21,8 @@
   补丁在 aops.c 加 `ntfs_read_metadata_folio()`：读法和 read_mapping_folio() 一样，但不可打断地等读取完成、
   持页锁检查结果，不会返回 -EINTR。用于全部元数据读取（位图、MFT、$MFTMirr、属性读写即目录索引块、目录查找、
   ntfs_attr_set、清空 $LogFile 的块设备读改写）；挂载时的检查、压缩文件数据和命名流内容不变（7.3 没有命名流）。
-  它也覆盖了 0039 处理的查找情况（namjaejeon/linux-ntfs#98）；0039 留着无害，上游合入 0040 后两个一起删。
-  上游提交在 xkeyC/linux-ntfs 的 fix-eintr-metadata-update 分支（v3）。
+  它也覆盖了 0039 处理的查找情况（namjaejeon/linux-ntfs#98）。v3 以 136760737a76 合入上游，7.3.9 以 4c8c24c89306
+  包含，2026-12-19 升到 7.3.9 时 0039、0040 一起删除。
   验证（QEMU，读取限速 40 IOPS，drop_caches 后中途 kill，每个场景 20 次）：删分散在不同 $Bitmap 页的小文件、删跨
   4 个 $Bitmap 页的大文件、在 4000 个长文件名的目录里删文件、ls -l 这个目录、fallocate、dd conv=fsync。不带 0040 时
   每个场景都会变只读，删文件的场景 ntfsck 报 $Bitmap、MFT 和索引损坏（7.3.1 + 0001–0039 删目录项第 2 次就坏了
@@ -36,7 +36,6 @@
 - 内核升级后先看哪些已经包含：从 GitHub（gregkh/linux，sparse clone `fs/ntfs`）取新内核源码，对每个补丁跑
   `git apply -R --check`，能反向打上的就是已包含，删掉；上游补丁也可以按提交号在 kernel.org 的 ChangeLog 里查。
   只删除代码的补丁反向测试可能误判，以源码为准。
-- `0039`、`0040` 要等上游修复。
 - 剩下的补丁换到新内核上若有冲突，按上游提交重新移植，保持文件名顺序。
 
 ## 清单
@@ -45,5 +44,5 @@
 |---|---|---|
 | `0001` | [8deea344965f](https://github.com/torvalds/linux/commit/8deea344965f)，7.3.6 已包含（7a82de7f8a31），已删 | ntfs: only require compressed size on first extent |
 | `0002`–`0038` | 已包含在 7.3.4，已删 | v7.3 → v7.4-rc1 的 `Cc: stable` 修复 |
-| `0039` | 本地补丁，上游未修（namjaejeon/linux-ntfs#98） | ntfs: don't remount read-only when a read is interrupted |
-| `0040` | 本地补丁，上游未修（ntfs-next 2b4bb6d6d 仍是可打断读取） | ntfs: don't let a fatal signal interrupt metadata reads |
+| `0039` | 本地补丁，被 0040 的上游版本覆盖，已删 | ntfs: don't remount read-only when a read is interrupted |
+| `0040` | 本地补丁，上游 [136760737a76](https://github.com/torvalds/linux/commit/136760737a76)，7.3.9 已包含（4c8c24c89306），已删 | ntfs: don't let a fatal signal interrupt metadata reads |

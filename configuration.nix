@@ -5,8 +5,11 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  # 内核版本取 nixpkgs master（见 flake.nix 的 nixpkgs-master）：只在同一分支、且 master 更新时覆盖
+  # 有本地内核补丁（nixos/packages/ntfs/，经 storage.nix 加进 boot.kernelPatches）时内核反正要本地编译，
+  # 版本就取 nixpkgs master（见 flake.nix 的 nixpkgs-master）：只在同一分支、且 master 更新时覆盖
   # nixos-unstable 的 linux_latest；unstable 追上或换了分支就自动回到 unstable 自己的版本。
+  # 没有补丁时直接用 nixos-unstable 官方的 linuxPackages_latest，走 binary cache，不本地编译。
+  buildKernelLocally = config.boot.kernelPatches != [ ];
   unstableKernel = pkgs.linuxPackages_latest.kernel;
   masterKernels = lib.importJSON "${inputs.nixpkgs-master}/pkgs/os-specific/linux/kernel/kernels-org.json";
   masterKernel = masterKernels.${unstableKernel.meta.branch} or null;
@@ -23,9 +26,8 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Use latest kernel, compiled with ccache (nixos/ccache.nix): the ntfs patches in
-  # nixos/packages/ntfs/ rule out the binary cache, so the kernel is always built locally.
-  boot.kernelPackages = pkgs.linuxPackagesFor (unstableKernel.override ({
+  # 最新内核。有补丁时用 ccache（nixos/ccache.nix）本地编译，没有补丁时用官方 cache 里的版本。
+  boot.kernelPackages = if !buildKernelLocally then pkgs.linuxPackages_latest else pkgs.linuxPackagesFor (unstableKernel.override ({
     stdenv = pkgs.ccacheStdenv;
   } // lib.optionalAttrs useMasterKernel {
     argsOverride = {

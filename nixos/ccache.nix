@@ -1,5 +1,5 @@
 # 编译缓存：内核用 ccacheStdenv 编译（见 configuration.nix 的 boot.kernelPackages）。
-# 内核带着 packages/ntfs/ 的补丁，没有二进制缓存，只能本地编；改一个补丁只会让 fs/ntfs 等少数
+# 只在内核带 packages/ntfs/ 补丁时使用（没补丁时用官方 cache 的内核）：改一个补丁只会让 fs/ntfs 等少数
 # 文件的缓存失效，其余目标文件直接从 ccache 取。
 #
 # 缓存目录不存在或不可写时（第一次 switch 之前，或目录被删掉），包装器不报错，直接退回普通编译；

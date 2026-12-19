@@ -14,7 +14,7 @@ nixos/
   default.nix             模块清单：想知道启用了什么，先看这里
   *.nix                   按主题划分的系统模块，见下表
   packages/               自己打包的软件和补丁
-  vr/                     VR：SteamVR + Steam Link、WayVR、PaperTracker、VIVE Hub，自己的打包在 vr/packages/
+  vr/                     VR：SteamVR + Steam Link、WayVR、VIVE Hub，自己的打包在 vr/packages/
 home/xkeyc.nix            用户 xkeyc 的 Home Manager 配置
 private.example/          隐私配置的模板（真正的 private/ 不进 git）
 ```
@@ -45,12 +45,10 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `sunshine.nix` | Sunshine 游戏串流，随图形会话启动；管理页面 `https://localhost:47990`，日志 `journalctl --user -u sunshine -f` |
 | `uu-accel.nix` | 网易 UU Windows 加速器（WE-Proton 内置 wintun 路由模式），运行在独立的网络命名空间 uu；提供「网易 UU 加速器」和「Steam（UU 加速）」两个独立快捷方式，游戏兼容层不受限 |
 | `chaos-hdr.nix` | 把 SDR 游戏画面转成 HDR 的 KWin 特效（RTX HDR，着色器引擎作备用） |
-| `dlss5vklayer.nix` | DLSS 5 Neural Rendering 的游戏插件 |
 | `browser-hdr-video.nix` | Brave 播放 HDR 视频：给 KWin 打补丁，不再截掉 Chromium 的 HDR 高光；Brave 开 NVIDIA VA-API 硬解（B 站 HEVC / HDR） |
 | `flclash-tun.nix` | FlClash 代理 TUN 模式需要的特权服务 |
 | `vr/steamvr.nix` | SteamVR 与 Steam Link VR：防火墙端口、vrlink 的 OpenSSL、SteamVR 仪表盘依赖；WayVR 桌面叠加层 |
 | `vr/vivehub.nix` | VIVE Hub：VIVE Ultimate Tracker 的配对、建图和姿态 SDK，含 dongle 的 udev 权限规则 |
-| `vr/papertracker.nix` | PaperTracker 面捕/眼追，用 GE-Proton 运行，首次启动自动安装 |
 | `vr/truegear.nix` | TrueGear Player：触介体感服控制面板、BLE 后台守护进程（`truegear-daemon` 用户服务，按需启动）与效果编辑器 |
 | `vr/venture.nix` | Venture：Meta Quest PC VR 模拟器（OpenXR / SteamVR），经 `steamvr-netns` 兼容 UU 网络命名空间 |
 | `vr/ovrport.nix` | ovrport：Meta Quest APK 移植工具（PICO Space Pro 开源 OpenXR 分发器修复 + Linux 原生文件选择器），来自 `xkeyC/ovrport` flake |
@@ -80,15 +78,14 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 
 | 软件 | 版本 | 用途 | 为什么自己打包 |
 |---|---|---|---|
-| [uu-remote-linux](https://github.com/VallierDev/uu-remote-linux) | 0.2.82 | 用官方 UU 远程客户端控制这台电脑（非官方被控端），附带一个 Linux 控制端 | nixpkgs 没有。用上游 flake 自带的打包和模块，另加补丁：KDE 下只共享一块显示器、控制端中文字体 |
-| [WE-Proton](https://github.com/SHORiN-KiWATA/we-proton) | we-proton-ge11-14-34 | 带内置 wintun 与路由补丁的定制 Proton，用于运行 Windows 游戏加速器 | nixpkgs 没有；直接打包上游 release 压缩包 |
+| [uu-remote-linux](https://github.com/VallierDev/uu-remote-linux) | 0.2.85 | 用官方 UU 远程客户端控制这台电脑（非官方被控端），附带一个 Linux 控制端 | nixpkgs 没有。用上游 flake 自带的打包和模块，另加补丁：KDE 下只共享一块显示器、控制端中文字体 |
+| [WE-Proton](https://github.com/SHORiN-KiWATA/we-proton) | we-proton-ge11-14-35 | 带内置 wintun 与路由补丁的定制 Proton，用于运行 Windows 游戏加速器 | nixpkgs 没有；直接打包上游 release 压缩包 |
 | [Chaos HDR](https://github.com/xkeyC/chaos-hdr) | 0.5.0（fork） | 用 NVIDIA TrueHDR 把 SDR 游戏转成 HDR，失败时换用着色器引擎，Alt+Z 打开控制面板 | nixpkgs 没有；上游只提供 Arch 安装脚本。fork 增加了备用引擎和更多画面选项 |
-| [DLSS5VKLayer](https://github.com/bmitch87/DLSS5VKLayer) | 0.3.2-1 | 在 Linux 游戏里使用 DLSS 5 Neural Rendering | nixpkgs 没有 |
 | [FlClash](https://github.com/chen08209/FlClash) | 0.9.3 | Clash Meta 代理客户端 | nixpkgs 没有 |
-| [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.35.2 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |
+| [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.38.1 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 | [TrueGear Player](https://truegear.cn/linuxDownload) | 1.25 | 触介体感服控制面板、BLE 守护进程与效果编辑器 | nixpkgs 没有；上游只提供闭源预编译包（.NET 单文件），放进 FHS 环境运行 |
-| [Venture](https://github.com/Villagers654/Venture) | 0.3.0-rc.2.1 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
+| [Venture](https://github.com/Villagers654/Venture) | 0.3.0-rc.7 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
 
 打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
 

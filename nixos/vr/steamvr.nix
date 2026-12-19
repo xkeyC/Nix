@@ -51,7 +51,7 @@ let
   };
 
   # SteamVR 的进程间通信用抽象 socket，按网络命名空间隔离。Steam 用「Steam（UU 加速）」启动时，
-  # vrserver 在网络命名空间 uu 里，宿主上启动的 OpenVR 程序（WayVR、PaperTracker 等）连不上，
+  # vrserver 在网络命名空间 uu 里，宿主上启动的 OpenVR 程序（WayVR 等）连不上，
   # 报 VRInitError_Init_NoServerForBackgroundApp（挂载命名空间无关，实测只进网络命名空间就够）。
   # 用法：steamvr-netns 程序 [参数...]。SteamVR（没开时看 Steam）在 uu 里就经 uu-netns 进去，否则直接运行。
   # 要在 Steam 之后启动，否则留在宿主网络里。uu-netns 带 capability，经过它会被 glibc 清掉 LD_* 等环境变量，

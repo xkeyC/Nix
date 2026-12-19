@@ -2,7 +2,7 @@
 #
 # 工作原理：
 #   * 网络命名空间 uu 通过 macvlan 直接接到 enp6s0，有固定 MAC 和局域网 IP，不经过宿主机路由表、
-#     防火墙和 FlClash TUN，局域网里的 Steam Link / VR / PaperTracker 端口继续由本空间防火墙放行。
+#     防火墙和 FlClash TUN，局域网里的 Steam Link / VR 端口继续由本空间防火墙放行。
 #   * 命名空间 uu 由 xkeyc 拥有的持久化 user namespace（/run/uu-netns/user）创建，因此：
 #       - 网易 UU 加速器（uu-accel）：以 xkeyc 无特权进入 userns + netns，仅在该命名空间内拥有
 #         CAP_NET_ADMIN（对宿主机零特权），用 WE-Proton 内置 wintun.dll（WINEDLLOVERRIDES=wintun=b）
@@ -41,8 +41,6 @@ let
   # 与 vr/steamvr.nix 里主机防火墙开放的端口保持一致。
   steamTcpRanges = [ "27036:27037" ];
   steamUdpRanges = [ "27031:27036" "10400:10401" ];
-  # 跟着 SteamVR 进这个空间的 VR 程序：PaperTracker 的设备往 45454 发数据（见 vr/papertracker.nix）。
-  vrUdpPorts = [ "45454" ];
 
   uuNetnsCreate = pkgs.runCommandCC "uu-netns-create" { } ''
     mkdir -p $out/bin
@@ -115,7 +113,7 @@ let
     for ports in ${toString steamTcpRanges}; do
       ns iptables -w -A uu-ports -i uuwan0 -p tcp --dport "$ports" -j ACCEPT
     done
-    for ports in ${toString (steamUdpRanges ++ vrUdpPorts)}; do
+    for ports in ${toString steamUdpRanges}; do
       ns iptables -w -A uu-ports -i uuwan0 -p udp --dport "$ports" -j ACCEPT
     done
   '';
@@ -150,7 +148,7 @@ let
     esac
   '';
 
-  # 中文字体与 192 DPI（双 4K 200% 缩放），沿用 vr/papertracker.nix 验证过的方案。
+  # 中文字体与 192 DPI（双 4K 200% 缩放）。
   fonts = [
     "${pkgs.noto-fonts-cjk-sans-static}/share/fonts/opentype/noto-cjk/NotoSansCJK-Regular.ttc"
     "${pkgs.noto-fonts-cjk-sans-static}/share/fonts/opentype/noto-cjk/NotoSansCJK-Bold.ttc"

@@ -72,23 +72,23 @@ let
   '';
 in
 {
-  # 固定 DWProton 11.0-18，避免随 nixpkgs 更新而自动升级。
   nixpkgs.overlays = [
+    # DWProton 用官方仓库（dawn.wine/dawn-winery/dwproton）的最新 release，不等 nixpkgs。
+    # 升级：改 version 和 hash（nix-prefetch-url --unpack --name source <url>）。
     (final: prev:
       let
-        version = "dwproton-11.0-18";
-        source = final.fetchzip {
-          url = "https://dawn.wine/dawn-winery/dwproton/releases/download/${version}/${version}-x86_64.tar.xz";
-          hash = "sha256-F0bNb4rRJmJv3xTrau7/u5zJhzJ2OTotkyBkprQSfng=";
-        };
+        version = "dwproton-11.0-19";
       in {
         dwproton-bin = prev.dwproton-bin.overrideAttrs (old: {
           inherit version;
-          src = source;
+          src = final.fetchzip {
+            url = "https://dawn.wine/dawn-winery/dwproton/releases/download/${version}/${version}-x86_64.tar.xz";
+            hash = "sha256-Da0T4XXmWgrLhgWe/UjRKvFErZShz0nImnM8KHjXGi0=";
+          };
           toolName = "${version}-x86_64";
         });
       })
-    # nixpkgs 还停在 GE-Proton11-16，这里先升到 11-19；nixpkgs 赶上后删掉。
+    # nixpkgs 还停在 GE-Proton11-17，这里先升到 11-19；nixpkgs 赶上后删掉。
     (final: prev:
       let
         version = "GE-Proton11-19";

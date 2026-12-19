@@ -29,10 +29,9 @@
     ./capture-play.nix  # 采集卡播放器（补帧 / 超分 / HDR / DLSS NR）
     ./spatial-audio-linux.nix # 耳机头部追踪空间音频（WF-1000XM5 头追 + PipeWire 虚拟 7.1）
     ./browser-hdr-video.nix # Brave 的 HDR 视频：KWin 补丁（不截高光）+ NVIDIA VA-API 硬解（B 站 HEVC）
-    ./dlss5vklayer.nix # DLSS 5 Neural Rendering Vulkan 层 + Wine helper
     ./uu-remote.nix    # UU 远程 Linux 被控端（非官方 uu-remote-linux）
     ./sunshine.nix     # Sunshine 游戏串流主机（KMS + NVIDIA）
-    ./vr               # SteamVR + Steam Link VR、PICO Connect、PaperTracker
+    ./vr               # SteamVR + Steam Link VR、PICO Connect
     ./home-manager.nix # 用户级软件包（QQ / FlClash）与 Home Manager 设置
     ./dev-toolchains.nix # 开发工具链（Rust / Python / Node / Flutter / Go / C++）+ nix-ld
     ./llm.nix          # 本地 LLM 推理服务（ninfer-all 用户级服务与多模型管理脚本）

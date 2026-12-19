@@ -67,11 +67,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # pico-connect-linux：PICO Connect (v20.6.7) Linux 服务端、SteamVR Direct-Mode/DP-VR 驱动与 GUI（模块在它自己的 flake 里，包用 release 预编译版，见 nixos/vr/pico-connect.nix），
+    # pico-connect-linux：PICO Connect (v20.6.7) Linux 服务端、SteamVR Direct-Mode/DP-VR 驱动与 GUI（打包和模块在它自己的 flake 里，本机源码编译，见 nixos/vr/pico-connect.nix），
     # DP-VR 用的 KWin 补丁也从这里取（patches/kwin/，见 nixos/browser-hdr-video.nix）。
     # 升级：修改 url 里的提交号，再执行 `nix flake update pico-connect-linux`。
     pico-connect-linux = {
-      url = "github:xkeyC/pico-connect-linux/b7c73ad926239eb40a9d94e62d22dd7aa7d11c74";
+      url = "github:xkeyC/pico-connect-linux/f1c8e15a3c923e6dffd90f45b133d50c9c864bdc";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

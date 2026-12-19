@@ -23,18 +23,19 @@ leaves the volume dirty again.  This tool scans for them itself and frees them.
 
 import argparse
 import array
+import bisect
 import concurrent.futures
 import datetime
 import errno
 import os
 import re
-import shutil
 import signal
 import struct
 import subprocess
 import sys
 import threading
 import time
+import traceback
 
 NTFSCK = os.environ.get("NTFS_FIX_ALL_NTFSCK", "ntfsck")
 NTFSFIX = os.environ.get("NTFS_FIX_ALL_NTFSFIX", "ntfsfix")
@@ -158,6 +159,10 @@ def first_parent(rec):
     return found
 
 
+class Unmapped(RuntimeError):
+    pass
+
+
 class MftScan:
     """Per-record summary of a whole $MFT."""
 
@@ -201,14 +206,26 @@ class Volume:
             raise RuntimeError(f"{path}: MFT record 0 is unreadable")
         data, bitmap = [], []
         self._collect(rec0, data, bitmap)
-        self.mft_runs = sorted(r for ext in data for r in ext[1])
-        for ext_no in self.attr_list_refs(rec0, (0x80, 0xB0)):
-            if ext_no == 0:
-                continue
-            rec = self.read_record(ext_no)
-            if rec is not None:
-                self._collect(rec, data, bitmap)
         self.mft_runs = sorted({r for ext in data for r in ext[1]})
+        # A fragmented $MFT keeps its later extents in extension records, and an
+        # extension record may itself lie in an extent that only another
+        # extension record maps: read them in rounds until all are reachable.
+        pending = [n for n in self.attr_list_refs(rec0, (0x80, 0xB0)) if n != 0]
+        while pending:
+            left = []
+            for ext_no in pending:
+                try:
+                    rec = self.read_record(ext_no)
+                except Unmapped:
+                    left.append(ext_no)
+                    continue
+                if rec is None:
+                    raise RuntimeError(f"{path}: $MFT extension record {ext_no} is unreadable")
+                self._collect(rec, data, bitmap)
+                self.mft_runs = sorted({r for ext in data for r in ext[1]})
+            if len(left) == len(pending):
+                raise RuntimeError(f"{path}: $MFT extension records {left} lie outside every known extent")
+            pending = left
         self.mft_size = max(ext[0] for ext in data if ext[0] is not None)
         self.bmp_runs = sorted({r for ext in bitmap if ext[1] for r in ext[1]})
         self.bmp_resident = next((ext[2] for ext in bitmap if ext[2] is not None), None)
@@ -222,12 +239,13 @@ class Volume:
     def _phys(self, runs, off):
         """Byte offset inside an attribute -> (device offset, bytes left in run)."""
         vcn, within = divmod(off, self.cluster)
-        for rv, rl, lcn in runs:
+        i = bisect.bisect_right(runs, (vcn, float("inf"))) - 1  # runs are sorted by vcn
+        if i >= 0:
+            rv, rl, lcn = runs[i]
             if rv <= vcn < rv + rl:
-                if lcn is None:
-                    return None, (rv + rl - vcn) * self.cluster - within
-                return (lcn + vcn - rv) * self.cluster + within, (rv + rl - vcn) * self.cluster - within
-        raise RuntimeError(f"{self.path}: offset {off} not mapped")
+                left = (rv + rl - vcn) * self.cluster - within
+                return (None if lcn is None else (lcn + vcn - rv) * self.cluster + within), left
+        raise Unmapped(f"{self.path}: offset {off} not mapped")
 
     def _read(self, runs, off, size):
         out = bytearray()
@@ -929,7 +947,10 @@ def main():
     args = ap.parse_args()
 
     if os.geteuid() != 0 and not args.image:
-        exe = shutil.which(sys.argv[0]) or os.path.abspath(sys.argv[0])
+        exe = os.path.abspath(sys.argv[0])
+        m = re.fullmatch(r"\.(.+)-wrapped", os.path.basename(exe))
+        if m:  # python sees makeWrapper's inner script; re-run the wrapper so PATH and tool paths are set
+            exe = os.path.join(os.path.dirname(exe), m.group(1))
         os.execvp("sudo", ["sudo", "--", exe, *sys.argv[1:]])
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -966,6 +987,8 @@ def main():
                 f.result()
             except Exception as e:
                 t.error = str(e)
+                with open(t.logpath, "a") as log:
+                    log.write("\n===== rehearsal error\n" + traceback.format_exc())
     except KeyboardInterrupt:
         say("\n中断：停止演练、清理快照（真盘没有改动）")
         aborting.set()

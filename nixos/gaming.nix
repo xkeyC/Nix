@@ -77,13 +77,13 @@ in
     # 升级：改 version 和 hash（nix-prefetch-url --unpack --name source <url>）。
     (final: prev:
       let
-        version = "dwproton-11.0-19";
+        version = "dwproton-11.0-20";
       in {
         dwproton-bin = prev.dwproton-bin.overrideAttrs (old: {
           inherit version;
           src = final.fetchzip {
             url = "https://dawn.wine/dawn-winery/dwproton/releases/download/${version}/${version}-x86_64.tar.xz";
-            hash = "sha256-Da0T4XXmWgrLhgWe/UjRKvFErZShz0nImnM8KHjXGi0=";
+            hash = "sha256-1sQ7ryXJ+7YfltXP+0KNEINiMYvI58O9V2sQHm2JLwg=";
           };
           toolName = "${version}-x86_64";
         });

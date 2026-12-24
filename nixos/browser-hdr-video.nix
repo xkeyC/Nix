@@ -28,7 +28,12 @@ let
   kwin = pkgs.kdePackages.kwin.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       ./packages/kwin-pq-max-cll.patch
-      "${inputs.pico-connect-linux}/patches/kwin/kwin-pico-drm-lease.patch"
+      # 单独按内容复制进 store：直接写 "${inputs.…}/…" 会带上整个 flake 源码的路径，
+      # 那边任何提交都会让 KWin 重新编译。这样只有补丁内容（或 nixpkgs）变了才重编。
+      (builtins.path {
+        name = "kwin-pico-drm-lease.patch";
+        path = "${inputs.pico-connect-linux}/patches/kwin/kwin-pico-drm-lease.patch";
+      })
     ];
   });
 

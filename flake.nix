@@ -23,6 +23,15 @@
       flake = false;
     };
 
+    # 只用来取 claude-code：nixos-unstable 的版本落后时用 master 的 package.nix（官方二进制下载，不本地编译），见 nixos/home-manager.nix。
+    # 和 nixpkgs-master 分开，升级它不会连带换内核。
+    # 升级：把提交号换成 master 最新提交（git ls-remote https://github.com/NixOS/nixpkgs refs/heads/master），
+    # 再执行 `nix flake update nixpkgs-claude-code`。
+    nixpkgs-claude-code = {
+      url = "github:NixOS/nixpkgs/879fe31ce24ec1a252bb4c30a9782f14dc5f6053";
+      flake = false;
+    };
+
     # Star Citizen 的 Wine 环境和 RSI Launcher。
     nix-citizen.url = "github:LovingMelody/nix-citizen";
 

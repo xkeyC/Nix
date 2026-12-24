@@ -357,6 +357,23 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
       }
     },
+    "nixpkgs-claude-code": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798099569,
+        "narHash": "sha256-aIZ4avVC9XKTLtUL725WdhqruK6NC8xVbST0u3lDchU=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "879fe31ce24ec1a252bb4c30a9782f14dc5f6053",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "879fe31ce24ec1a252bb4c30a9782f14dc5f6053",
+        "type": "github"
+      }
+    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1795928076,
@@ -528,6 +545,7 @@
         "nix-citizen": "nix-citizen",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_2",
+        "nixpkgs-claude-code": "nixpkgs-claude-code",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-xr": "nixpkgs-xr",
         "ovrport": "ovrport",

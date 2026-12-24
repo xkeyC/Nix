@@ -20,6 +20,13 @@ let
   # codex 用 nixos-unstable 的版本（有 binary cache），不取 master 的新版本本地编译。
   codex = pkgs.codex;
 
+  # claude-code 是官方二进制，取 nixpkgs-claude-code（master）和 nixos-unstable 里较新的那个，
+  # 依赖仍来自系统的 nixpkgs。unstable 追上后自动回到 unstable 的版本。
+  masterClaudeCode = pkgs.callPackage "${inputs.nixpkgs-claude-code}/pkgs/by-name/cl/claude-code/package.nix" { };
+  claude-code =
+    if lib.versionOlder pkgs.claude-code.version masterClaudeCode.version
+    then masterClaudeCode else pkgs.claude-code;
+
   # QQ 的聊天记录在 /mnt/data 上（~/.config/QQ 里的 nt_qq_*、global 是指过去的符号链接）。
   # 如果在盘没有挂载时启动，QQ 会把目录创建在根分区的空挂载点里，挂载后这些目录被覆盖，聊天记录看起来就“丢失”了。
   # 修复包使用系统的 nixpkgs 和 QQ，避免引入另一套运行时依赖。
@@ -62,7 +69,7 @@ in
       home.packages = [
         qq
         flclash
-        pkgs.claude-code
+        claude-code
         codex
         inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
         dsh-tauri

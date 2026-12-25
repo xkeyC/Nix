@@ -8,6 +8,7 @@
 #   * Antigravity CLI（命令 agy；官方二进制，打包来自 antigravity-nix flake）
 #   * DSH Tauri（DeepSeek Harness 桌面版，上游 deb；打包见 packages/dsh-tauri.nix）
 #   * Orca（并行跑编码 Agent 的 IDE，上游 deb；打包见 packages/orca.nix，命令 orca-ide）
+#   * Mister Download Manager（Rust 开源下载管理器，上游 deb；打包见 packages/misterdownloadmanager.nix）
 #
 # 都放在用户 profile 里（/etc/profiles/per-user/xkeyc/bin），不放进系统包集合。
 { config, lib, pkgs, inputs, ... }:
@@ -16,6 +17,7 @@ let
   flclash = pkgs.callPackage ./packages/flclash.nix { };
   dsh-tauri = pkgs.callPackage ./packages/dsh-tauri.nix { };
   orca-ide = pkgs.callPackage ./packages/orca.nix { };
+  misterdownloadmanager = pkgs.callPackage ./packages/misterdownloadmanager.nix { };
 
   # codex 用 nixos-unstable 的版本（有 binary cache），不取 master 的新版本本地编译。
   codex = pkgs.codex;
@@ -74,6 +76,7 @@ in
         inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
         dsh-tauri
         orca-ide
+        misterdownloadmanager
       ];
     }
   ];

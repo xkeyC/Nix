@@ -83,6 +83,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [Chaos HDR](https://github.com/xkeyC/chaos-hdr) | 0.5.0（fork） | 用 NVIDIA TrueHDR 把 SDR 游戏转成 HDR，失败时换用着色器引擎，Alt+Z 打开控制面板 | nixpkgs 没有；上游只提供 Arch 安装脚本。fork 增加了备用引擎和更多画面选项 |
 | [FlClash](https://github.com/chen08209/FlClash) | 0.9.3 | Clash Meta 代理客户端 | nixpkgs 没有 |
 | [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.38.1 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |
+| [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager) | 0.6.1 | 纯 Rust 开源下载管理器（多线程 HTTP、视频与 BT 下载、浏览器扩展接入） | nixpkgs 没有；直接打包上游 Linux deb 并注入图形/桌面运行时库 RUNPATH |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 | [TrueGear Player](https://truegear.cn/linuxDownload) | 1.25 | 触介体感服控制面板、BLE 守护进程与效果编辑器 | nixpkgs 没有；上游只提供闭源预编译包（.NET 单文件），放进 FHS 环境运行 |
 | [Venture](https://github.com/Villagers654/Venture) | 0.3.2.4 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |

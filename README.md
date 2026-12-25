@@ -85,7 +85,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.38.1 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 | [TrueGear Player](https://truegear.cn/linuxDownload) | 1.25 | 触介体感服控制面板、BLE 守护进程与效果编辑器 | nixpkgs 没有；上游只提供闭源预编译包（.NET 单文件），放进 FHS 环境运行 |
-| [Venture](https://github.com/Villagers654/Venture) | 0.3.0-rc.7 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
+| [Venture](https://github.com/Villagers654/Venture) | 0.3.2.4 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
 
 打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
 

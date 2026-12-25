@@ -2,11 +2,8 @@
 #
 # 上游 https://github.com/Villagers654/Venture 发布预编译 Linux 压缩包（静态链接 libc++，自带
 # ANGLE、FFmpeg、SQLite 与精简 JRE；仅依赖宿主 glibc、Vulkan loader、桌面会话与 OpenXR 运行时）。
-# 当前固定到 v0.3.0-rc.2.1（0.3.0 候选版），相比 0.2.5.1 修复了本机 Linux SteamVR 关键问题：
-#   * Linux SteamVR + NVIDIA 620.xx 时钟漂移导致的持续重投影抖动（#223）；
-#   * PICO 头显在 SteamVR 上无法启动、SteamVR 黑屏与手柄/手追冲突；
-#   * 非 Steam Frame 设备不再申请高优先级 GPU 队列，避免 SteamVR 启动重试卡住；
-#   * 内置 `venture-runtime --host-check` 主机兼容性检查与 Android 2D（layoutlib 按需下载）。
+# 0.3.x 系列已修复本机 Linux SteamVR 关键问题（NVIDIA 620.xx 时钟漂移、PICO/SteamVR 启动与黑屏等），
+# 并内置 `venture-runtime --host-check` 主机兼容性检查与 Android 2D（layoutlib 按需下载）。
 #
 # 打包方式：不放进 bwrap/FHS 沙箱，直接保留上游 /opt/venture 布局并用 patchelf 注入 DT_RPATH：
 #   * 不进沙箱可直接看到宿主 `/proc`（Add games to Steam 检测运行中的 steam 与 systemd-run），
@@ -65,8 +62,7 @@
 
 let
   pname = "venture";
-  version = "0.3.0-rc.7";
-  archiveVersion = "0.3.0";
+  version = "0.3.2.4";
 
   runtimeLibs = [
     stdenv.cc.cc.lib
@@ -108,8 +104,8 @@ stdenv.mkDerivation {
   inherit pname version;
 
   src = fetchurl {
-    url = "https://github.com/Villagers654/Venture/releases/download/v${version}/Venture-${archiveVersion}-linux-x86_64.tar.gz";
-    hash = "sha256-vZ2CjgH3Zp9VqUd86hyRlto1gq7CpOmPHUjZb9etp2E=";
+    url = "https://github.com/Villagers654/Venture/releases/download/v${version}/Venture-${version}-linux-x86_64.tar.gz";
+    hash = "sha256-0zZCHCIvjlvb+XwaQwKVADsUMCqT4hAn9Fu1RkrHUnA=";
   };
 
   nativeBuildInputs = [ patchelf makeWrapper ];

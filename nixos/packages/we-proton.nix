@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "we-proton";
-  version = "we-proton-ge11-14-35";
+  version = "we-proton-ge11-14-37";
 
   src = fetchurl {
     url = "https://github.com/SHORiN-KiWATA/we-proton/releases/download/${version}/${version}.tar.xz";
-    hash = "sha256-W2PSTtmcQ4qZzcIJcKRXEH4l19dsUI1JmrB/mFIZ9iU=";
+    hash = "sha256-mqYARnQaYct0mm4PD+HBTysZM0QrJHEyknggB9Z+MNU=";
   };
 
   dontConfigure = true;

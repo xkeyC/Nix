@@ -79,7 +79,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | 软件 | 版本 | 用途 | 为什么自己打包 |
 |---|---|---|---|
 | [uu-remote-linux](https://github.com/VallierDev/uu-remote-linux) | 0.2.85 | 用官方 UU 远程客户端控制这台电脑（非官方被控端），附带一个 Linux 控制端 | nixpkgs 没有。用上游 flake 自带的打包和模块，另加补丁：KDE 下只共享一块显示器、控制端中文字体 |
-| [WE-Proton](https://github.com/SHORiN-KiWATA/we-proton) | we-proton-ge11-14-35 | 带内置 wintun 与路由补丁的定制 Proton，用于运行 Windows 游戏加速器 | nixpkgs 没有；直接打包上游 release 压缩包 |
+| [WE-Proton](https://github.com/SHORiN-KiWATA/we-proton) | we-proton-ge11-14-37 | 带内置 wintun 与路由补丁的定制 Proton，用于运行 Windows 游戏加速器 | nixpkgs 没有；直接打包上游 release 压缩包 |
 | [Chaos HDR](https://github.com/xkeyC/chaos-hdr) | 0.5.0（fork） | 用 NVIDIA TrueHDR 把 SDR 游戏转成 HDR，失败时换用着色器引擎，Alt+Z 打开控制面板 | nixpkgs 没有；上游只提供 Arch 安装脚本。fork 增加了备用引擎和更多画面选项 |
 | [FlClash](https://github.com/chen08209/FlClash) | 0.9.3 | Clash Meta 代理客户端 | nixpkgs 没有 |
 | [DSH Tauri](https://github.com/dsh-tauri/deepseek-harness-desktop) | 0.38.1 | DeepSeek Harness 桌面版，命令行 `dsh` 由它写进 `~/.local/bin` | nixpkgs 没有；从源码构建要 Rust + Electron + 大量 pnpm 依赖，直接用上游 deb |

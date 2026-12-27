@@ -62,6 +62,11 @@ let
     ${builtins.readFile ./packages/uu-dbus-bridge.py}
   '';
 
+  netnsDns = pkgs.writeScript "uu-netns-dns" ''
+    #!${pkgs.python3}/bin/python3
+    ${builtins.readFile ./packages/uu-netns-dns.py}
+  '';
+
   cleanupTuns = pkgs.writeShellScript "uu-cleanup-tuns" ''
     ${pkgs.iproute2}/bin/ip -o link show | while IFS=: read -r _ name _; do
       name=''${name#"''${name%%[![:space:]]*}"}
@@ -201,13 +206,78 @@ let
   # uu-accel kill 等）能看到同一个 wineserver socket，不会重复拉起多个 wineserver 互相抢前缀。
   uuSteamRun = config.programs.steam.package.run.override { privateTmp = false; };
 
-  # 主会话用：待 uu.exe 退出后立刻 wineserver -k，防止后台残留的 uu_cloudsyn.exe 脱离主进程后
-  # 死循环吃满 CPU 并拖住 pv-adverb 容器不退出。
+  # 短命令用（前缀初始化、导入注册表）：命令退出后立刻 wineserver -k。
   protonRunAndReap = pkgs.writeShellScript "uu-proton-run-and-reap" ''
     set +e
     ${weProton}/proton "$@"
     rc=$?
     WINEPREFIX="$STEAM_COMPAT_DATA_PATH/pfx" ${weProton}/files/bin/wineserver -k 2>/dev/null || true
+    exit "$rc"
+  '';
+
+  # 主会话与安装器用：uu_launcher.exe 启动 uu.exe 后会立即退出，uu.exe 触发在线热更新时也会
+  # 拉起 AppData\Roaming\Netease\UU\update\...\update.exe 后自行退出（exit 0）。
+  # 若此时立刻 wineserver -k，会直接杀死 update.exe / 新拉起的 uu.exe，表现为每次启动几秒后闪退。
+  # 这里在首个进程退出后继续等待前缀内所有 UU 主进程与更新进程结束（连续 3 秒为空），
+  # 再执行 wineserver -k 清理脱离主进程后可能吃满 CPU 的 uu_cloudsyn.exe 等残留。
+  protonRunUuSession = pkgs.writeShellScript "uu-proton-run-session" ''
+    set +e
+    reap() {
+      WINEPREFIX="$STEAM_COMPAT_DATA_PATH/pfx" ${weProton}/files/bin/wineserver -k 2>/dev/null || true
+    }
+    trap 'reap; exit 143' TERM
+    trap 'reap; exit 130' INT
+    trap 'reap; exit 129' HUP
+
+    ${weProton}/proton "$@"
+    rc=$?
+
+    has_uu_alive() {
+      local pfx="$STEAM_COMPAT_DATA_PATH/pfx"
+      local envf pid exe first second target
+      for envf in /proc/[0-9]*/environ; do
+        pid=''${envf#/proc/}
+        pid=''${pid%/environ}
+        [ "$pid" = "$$" ] && continue
+        exe=$(${pkgs.coreutils}/bin/readlink "/proc/$pid/exe" 2>/dev/null || true)
+        case "$exe" in
+          */wine|*/wine64|*/wine-preloader|*/wine64-preloader) ;;
+          *) continue ;;
+        esac
+        ${pkgs.gnugrep}/bin/grep -azq -F -x \
+          -e "STEAM_COMPAT_DATA_PATH=$STEAM_COMPAT_DATA_PATH" \
+          -e "WINEPREFIX=$pfx" "$envf" 2>/dev/null || continue
+        first=""
+        second=""
+        {
+          IFS= read -r -d "" first || true
+          IFS= read -r -d "" second || true
+        } < "/proc/$pid/cmdline" 2>/dev/null || continue
+        case "$first" in
+          /*) target="$second" ;;
+          *) target="$first" ;;
+        esac
+        [ -n "$target" ] || continue
+        target="''${target#\"}"
+        target="''${target%%\"*}"
+        if printf '%s\n' "$target" | ${pkgs.gnugrep}/bin/grep -qiE '(^|[\\/])(uu|uu_launcher|update|uu[-_]?setup[^\\/"[:space:]]*)\.exe($|[[:space:]])|[\\/](netease[\\/]uu[\\/]update|uu_install)[\\/][^\\/"[:space:]]+\.exe($|[[:space:]])'; then
+          return 0
+        fi
+      done
+      return 1
+    }
+
+    idle=0
+    while [ "$idle" -lt 3 ]; do
+      if has_uu_alive; then
+        idle=0
+      else
+        idle=$((idle + 1))
+      fi
+      ${pkgs.coreutils}/bin/sleep 1
+    done
+
+    reap
     exit "$rc"
   '';
 
@@ -255,7 +325,7 @@ let
       data="''${XDG_DATA_HOME:-$HOME/.local/share}/uu-accel"
       uu_ca=$(find "$data/compatdata/pfx/drive_c/Program Files (x86)/Netease/UU" \
                    "$data/compatdata/pfx/drive_c/Program Files/Netease/UU" \
-                   -maxdepth 3 -type f -iname 'uu_ca.cer' 2>/dev/null | head -n 1 || true)
+                   -maxdepth 3 -type f -iname 'uu_ca.cer' 2>/dev/null | sort -V | tail -n 1 || true)
       if [ -n "$uu_ca" ]; then
         nssdb="$data/steam-nssdb"
         stamp="$nssdb/.uu-ca.sha256"
@@ -398,12 +468,12 @@ EOF
         local verb="$2"
         shift 2
         if [ -x "$runtime" ]; then
-          ${uuNetnsAdmin}/bin/uu-netns-admin ${dbusBridge} \
+          UU_DNS_INJECT=1 ${uuNetnsAdmin}/bin/uu-netns-admin ${dbusBridge} \
             ${uuSteamRun}/bin/steam-run "$runtime" --verb="$verb" -- \
             "$runner" "$verb" "$@"
         else
           echo "uu-accel: 未找到 SteamLinuxRuntime_4（$runtime），直接通过 steam-run 运行" >&2
-          ${uuNetnsAdmin}/bin/uu-netns-admin ${dbusBridge} \
+          UU_DNS_INJECT=1 ${uuNetnsAdmin}/bin/uu-netns-admin ${dbusBridge} \
             ${uuSteamRun}/bin/steam-run "$runner" "$verb" "$@"
         fi
       }
@@ -451,6 +521,8 @@ EOF
       find_uu_exe() {
         local candidate
         for candidate in \
+          "$pfx/drive_c/Program Files (x86)/Netease/UU/uu_launcher.exe" \
+          "$pfx/drive_c/Program Files/Netease/UU/uu_launcher.exe" \
           "$pfx/drive_c/Program Files (x86)/Netease/UU/uu.exe" \
           "$pfx/drive_c/Program Files/Netease/UU/uu.exe" \
           "$pfx/drive_c/Program Files (x86)/UU/uu.exe"; do
@@ -460,7 +532,7 @@ EOF
           fi
         done
         if [ -d "$pfx/drive_c" ]; then
-          find "$pfx/drive_c" -maxdepth 5 -type f -iname 'uu.exe' 2>/dev/null | head -n 1
+          find "$pfx/drive_c" -maxdepth 5 -type f -iname 'uu.exe' 2>/dev/null | sort -V | tail -n 1
         fi
       }
 
@@ -507,7 +579,7 @@ EOF
         base=$(basename "$target")
         cp "$target" "$pfx/drive_c/uu-accel-tmp/$base"
         rc=0
-        proton_in_ns ${protonRunAndReap} run "C:\\uu-accel-tmp\\$base" "$@" >>"$logfile" 2>&1 || rc=$?
+        proton_in_ns ${protonRunUuSession} run "C:\\uu-accel-tmp\\$base" "$@" >>"$logfile" 2>&1 || rc=$?
         rm -f "$pfx/drive_c/uu-accel-tmp/$base"
         exit "$rc"
       fi
@@ -530,7 +602,7 @@ EOF
         cp "$installer" "$pfx/drive_c/UU-Setup.exe"
         notify "安装包已就绪，请在弹出的安装界面中完成安装。"
         rc=0
-        proton_in_ns ${protonRunAndReap} run 'C:\UU-Setup.exe' >>"$logfile" 2>&1 || rc=$?
+        proton_in_ns ${protonRunUuSession} run 'C:\UU-Setup.exe' >>"$logfile" 2>&1 || rc=$?
         rm -f "$pfx/drive_c/UU-Setup.exe"
         exit "$rc"
       fi
@@ -538,7 +610,7 @@ EOF
       cd "$(dirname "$uu_exe")"
       win_exe=$(to_win_path "$uu_exe")
       if [ "$is_primary" -eq 1 ]; then
-        proton_in_ns ${protonRunAndReap} run "$win_exe" "$@" >>"$logfile" 2>&1
+        proton_in_ns ${protonRunUuSession} run "$win_exe" "$@" >>"$logfile" 2>&1
       else
         proton_in_ns ${weProton}/proton run "$win_exe" "$@" >>"$logfile" 2>&1 || true
       fi
@@ -567,9 +639,15 @@ in
     })
   ];
 
-  # 指向 uu 空间内专属的 uu-netns-dns（127.0.0.1），与宿主机 dnsmasq / FlClash 完全隔离。
+  # 指向 uu 空间内专属的 uu-netns-dns，与宿主机 dnsmasq / FlClash 完全隔离：
+  #   * resolv.conf（127.0.0.1）：给 Steam / RSI Launcher / 游戏，返回纯净真实 DNS 并被动学习新 IP；
+  #   * resolv-uu.conf（127.0.0.2）：仅通过 UU_DNS_INJECT=1 挂给 uu.exe，在预解析锚点域名时附带
+  #     同游戏相关域名及被动学到的动态 CDN IP，弥补 Wine 下缺少内核驱动 uunetfilter.sys 的缺陷。
   environment.etc."netns/uu/resolv.conf".text = ''
     nameserver 127.0.0.1
+  '';
+  environment.etc."netns/uu/resolv-uu.conf".text = ''
+    nameserver 127.0.0.2
   '';
 
   systemd.services.uu-netns = {
@@ -623,11 +701,11 @@ in
     };
   };
 
-  # uu 空间内专属缓存 DNS：上游直连公网 DNS（由 DHCP 写直连路由经 uuwan0 出去），
-  # 并强制最少缓存 1 小时，保证 uu.exe 写入的 /32 路由与 Steam 解析到的 CDN IP 一致，
-  # 避免阿里 DNS 20 秒轮询切换边缘 IP 导致 Steam 商店/API 漏出 UU 隧道。
+  # uu 空间内专属双端缓存 DNS：上游直连公网 DNS（由 DHCP 写直连路由经 uuwan0 出去），
+  # 强制最少缓存 1 小时保证 uu.exe 写入的 /32 路由与客户端解析一致；同时在 127.0.0.1 被动记录
+  # 游戏/启动器解析到的动态 CDN IP，并在 127.0.0.2 向 uu.exe 的锚点域名查询附加这些 IP。
   systemd.services.uu-netns-dns = {
-    description = "Caching DNS resolver for the UU network namespace";
+    description = "Dual-endpoint caching DNS resolver for the UU network namespace";
     wantedBy = [ "multi-user.target" ];
     bindsTo = [ "uu-netns.service" ];
     after = [ "uu-netns.service" "uu-netns-dhcp.service" ];
@@ -639,19 +717,16 @@ in
       NoNewPrivileges = true;
       PrivateDevices = true;
       DynamicUser = true;
+      StateDirectory = "uu-netns-dns";
       AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
       CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
       ExecStart = lib.concatStringsSep " " ([
-        "${pkgs.dnsmasq}/bin/dnsmasq"
-        "--keep-in-foreground"
-        "--pid-file="
-        "--conf-file=/dev/null"
-        "--no-resolv"
-        "--no-hosts"
-        "--listen-address=127.0.0.1"
-        "--bind-interfaces"
-        "--cache-size=4096"
+        "${netnsDns}"
+        "--client-ip=127.0.0.1"
+        "--inject-ip=127.0.0.2"
+        "--port=53"
         "--min-cache-ttl=3600"
+        "--state-file=/var/lib/uu-netns-dns/learned.json"
       ] ++ map (s: "--server=${s}") dnsServers);
       Restart = "always";
       RestartSec = 5;

@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <sched.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/mount.h>
 #include <unistd.h>
 
@@ -44,7 +45,9 @@ int main(int argc, char **argv) {
     return fail("uu-netns-admin: unshare mount namespace");
   if (mount(NULL, "/", NULL, MS_REC | MS_SLAVE, NULL) != 0)
     return fail("uu-netns-admin: make / slave");
-  if (mount("/etc/netns/uu/resolv.conf", "/etc/resolv.conf", NULL, MS_BIND, NULL) != 0)
+  const char *resolv = getenv("UU_DNS_INJECT") ? "/etc/netns/uu/resolv-uu.conf"
+                                               : "/etc/netns/uu/resolv.conf";
+  if (mount(resolv, "/etc/resolv.conf", NULL, MS_BIND, NULL) != 0)
     return fail("uu-netns-admin: bind resolv.conf");
   if (mount("tmpfs", "/run/nscd", "tmpfs", MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC,
             "size=4k,mode=0755") != 0 &&

@@ -13,7 +13,7 @@
 
 let
   system = pkgs.stdenv.hostPlatform.system;
-  gufo = inputs.gufo.lib.${system}.withExtensionModules { extensions = [ inputs.nemochonk-ext ]; };
+  gufo = inputs.gufo-nemochonk.lib.${system}.withExtensionModules { extensions = [ inputs.nemochonk-ext ]; };
   port = 8731;
   model = "/srv/models/mistral-NemoChonk-Nano-95B-A7B-Preview";
   allowed = [ "192.168.0.0/16" "100.64.0.0/10" ];

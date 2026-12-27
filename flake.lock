@@ -21,12 +21,77 @@
         "type": "github"
       }
     },
+    "audio-cpp_2": {
+      "inputs": {
+        "nixpkgs": [
+          "gufo-nemochonk",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1789940897,
+        "narHash": "sha256-+9tVcd+0TkDxg7JRU7M06Lvm20sXEbuerm62uhm6JKA=",
+        "owner": "0xShug0",
+        "repo": "audio.cpp",
+        "rev": "e3de8e3f3cbfac55ffa58df71426c41550a8598b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xShug0",
+        "repo": "audio.cpp",
+        "type": "github"
+      }
+    },
+    "donnerkeule": {
+      "inputs": {
+        "nixpkgs": [
+          "gufo",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797532506,
+        "narHash": "sha256-AK2LO1PDqMlPmYzDBuo4kMjSc7q+x+twR2NsgafY+L0=",
+        "owner": "gufo-org",
+        "repo": "donnerkeule",
+        "rev": "bc3fee1dad2a383a54b16dc75a786392f2c69dfe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gufo-org",
+        "repo": "donnerkeule",
+        "type": "github"
+      }
+    },
     "gufo": {
       "inputs": {
         "audio-cpp": "audio-cpp",
+        "donnerkeule": "donnerkeule",
         "nixpkgs": "nixpkgs",
         "nixpkgs-rocm10": "nixpkgs-rocm10",
         "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1798393915,
+        "narHash": "sha256-BMrkT0T6q2WijlTeTsQschTwLfTemVTYytRS3MhzdM0=",
+        "owner": "xkeyC",
+        "repo": "gufo",
+        "rev": "4f147206293311b54b3979c36ead6d3df8bd28da",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xkeyC",
+        "ref": "xkeyc-stable-patch",
+        "repo": "gufo",
+        "type": "github"
+      }
+    },
+    "gufo-nemochonk": {
+      "inputs": {
+        "audio-cpp": "audio-cpp_2",
+        "nixpkgs": "nixpkgs_2",
+        "nixpkgs-rocm10": "nixpkgs-rocm10_2",
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
         "lastModified": 1797591547,
@@ -38,8 +103,8 @@
       },
       "original": {
         "owner": "xkeyC",
-        "ref": "xkeyc-stable-patch",
         "repo": "gufo",
+        "rev": "fc2d219fc698852777bcca8a6651e503564cbeb4",
         "type": "github"
       }
     },
@@ -92,7 +157,39 @@
         "type": "github"
       }
     },
+    "nixpkgs-rocm10_2": {
+      "locked": {
+        "lastModified": 1792804498,
+        "narHash": "sha256-yrZaTHidqCI3oJgXDAobDazn+qdeUD328pk22ZQ/YsI=",
+        "owner": "gufo-org",
+        "repo": "nixpkgs",
+        "rev": "1a6ba8bc6f744f7a843d025e46bc9911b4b6c37d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gufo-org",
+        "repo": "nixpkgs",
+        "rev": "1a6ba8bc6f744f7a843d025e46bc9911b4b6c37d",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1792773339,
+        "narHash": "sha256-rZLrzrC6i+jnTAlvPZHogKDulY7WWDEv9hJeHieO7Zw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "3ec636362e1816bc2f0888fa0fa2c69f1bc9e504",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1795234589,
         "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
@@ -111,14 +208,36 @@
     "root": {
       "inputs": {
         "gufo": "gufo",
+        "gufo-nemochonk": "gufo-nemochonk",
         "nemochonk-ext": "nemochonk-ext",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_3"
       }
     },
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
           "gufo",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796551691,
+        "narHash": "sha256-6bXEjVZ9ZLtXiCQEyTBYIllCpCq3DokJT1bHLCYoWbw=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "3634862b2b099c01fad1fad1be7896458f22a279",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "gufo-nemochonk",
           "nixpkgs"
         ]
       },

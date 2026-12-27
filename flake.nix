@@ -80,7 +80,7 @@
     # DP-VR 用的 KWin 补丁也从这里取（patches/kwin/，见 nixos/browser-hdr-video.nix）。
     # 升级：修改 url 里的提交号，再执行 `nix flake update pico-connect-linux`。
     pico-connect-linux = {
-      url = "github:xkeyC/pico-connect-linux/412c2fa3aa6f861e8fcc74e44b1df826022d79f7";
+      url = "github:xkeyC/pico-connect-linux/3669356d95ee30d084a78d3be93a063b9d12c730";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

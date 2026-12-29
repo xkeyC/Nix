@@ -506,17 +506,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798367069,
-        "narHash": "sha256-6MXZeEESchPSgyiTn5yVIz74kRk2xVnQBTbl+mPZGQs=",
+        "lastModified": 1798556056,
+        "narHash": "sha256-lKmzfJsiz5YXvAoCfwzPDOI3Kd8HuNTS++yce9It7wA=",
         "owner": "xkeyC",
         "repo": "pico-connect-linux",
-        "rev": "3669356d95ee30d084a78d3be93a063b9d12c730",
+        "rev": "0bc4cdddd616cf2c8f59e8629a7af9b4191977c3",
         "type": "github"
       },
       "original": {
         "owner": "xkeyC",
         "repo": "pico-connect-linux",
-        "rev": "3669356d95ee30d084a78d3be93a063b9d12c730",
+        "rev": "0bc4cdddd616cf2c8f59e8629a7af9b4191977c3",
         "type": "github"
       }
     },

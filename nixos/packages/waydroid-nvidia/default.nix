@@ -284,7 +284,7 @@ stdenv.mkDerivation {
   pname = "waydroid-nvidia-full";
   inherit version;
 
-  nativeBuildInputs = [ zstd python3 ];
+  nativeBuildInputs = [ zstd python3 makeWrapper ];
 
   # native/release/ 里的文件运行时会按 BUILD-RECORD.json 做 SHA256 校验，禁止 strip/patchELF
   dontStrip = true;
@@ -414,7 +414,12 @@ PY
       [ "$(head -1 "$f")" = "#!$wd_python" ] || { echo "unpatched shebang: $f" >&2; exit 1; }
     done
 
-    # 8. 修复 NixOS 下 setup 脚本的 PATH 和 systemctl enable（unit 由 NixOS 声明式启用）
+    # 8. 修复 NixOS 下 setup 脚本的 PATH 和 systemctl enable（unit 由 NixOS 声明式启用），
+    #    并给 $out/bin/waydroid 注入 runtimePath（避免 sudo waydroid upgrade -o 找不到 debugfs / lxc）
+    rm -f $out/bin/waydroid
+    makeWrapper $out/lib/waydroid/waydroid.py $out/bin/waydroid \
+      --prefix PATH : "${lib.makeBinPath runtimePath}"
+
     path_line="export PATH=\"$out/bin:${setupPath}:\$PATH\""
     substituteInPlace $out/bin/waydroid-nvidia-setup \
       --replace-fail 'set -euo pipefail

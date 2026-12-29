@@ -20,7 +20,8 @@
 
 let
   wnv = pkgs.callPackage ./packages/waydroid-nvidia {
-    withNftables = config.networking.nftables.enable;
+    # 内核 7.3.9 没有 legacy ip_tables 模块，waydroid-net.sh 需要走 nftables（与上游 PKGBUILD 的 USE_NFTABLES=1 一致）
+    withNftables = true;
   };
 
   # Android 13（LineageOS 20）ARM 转译预编译库，源码与 casualsnek/waydroid_script 对齐并固定哈希。
@@ -205,7 +206,9 @@ let
 
 
     def apply_upgrade_and_start():
-        subprocess.run([WAYDROID_BIN, "upgrade", "-o"], check=True)
+        env = os.environ.copy()
+        env["PATH"] = "${lib.makeBinPath wnv.runtimePath}:" + env.get("PATH", "")
+        subprocess.run([WAYDROID_BIN, "upgrade", "-o"], check=True, env=env)
         subprocess.run(["systemctl", "restart", "waydroid-container.service"], check=True)
 
 

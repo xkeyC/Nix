@@ -39,6 +39,7 @@ private.example/          隐私配置的模板（真正的 private/ 不进 git�
 | `power-management.nix` | 关闭睡眠和休眠；空闲 10 分钟只关显示器 |
 | `dns.nix` | DNS：局域网、Headscale 和公网域名分流 |
 | `gaming.nix` | Steam、DW-Proton 兼容层、ntsync |
+| `waydroid.nix` | Waydroid + NVIDIA 硬件加速（`waydroid-nvidia` v0.4.0）与 Android 13 ARM 转译（`waydroid-arm-setup`，支持 `libndk` / `libhoudini`） |
 | `dev-toolchains.nix` | 开发工具：gh、Rust、Python、Node、Flutter、Go、C/C++、.NET；git 设置；nix-ld（让下载来的通用 Linux 程序能直接运行） |
 | `home-manager.nix` | 用户软件：QQ（`/mnt/data` 没挂载时不启动）、FlClash、Claude Code、Codex |
 | `uu-remote.nix` | UU 远程被控端，以及开机自动登录 |
@@ -87,6 +88,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 | [TrueGear Player](https://truegear.cn/linuxDownload) | 1.25 | 触介体感服控制面板、BLE 守护进程与效果编辑器 | nixpkgs 没有；上游只提供闭源预编译包（.NET 单文件），放进 FHS 环境运行 |
 | [Venture](https://github.com/Villagers654/Venture) | 0.3.2.4 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
+| [waydroid-nvidia](https://github.com/Shiro836/waydroid-nvidia) | 0.4.0 | NVIDIA 显卡硬件加速的 Waydroid（Rust `nvidia-prolapse` 驱动栈 + 配套 Android vendor 镜像） | nixpkgs 没有；社区 flake 停在 v0.2.0 不支持 620+ 驱动，这里打包上游 v0.4.0 并配离线 ARM 转译工具 `waydroid-arm-setup` |
 
 打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。
 

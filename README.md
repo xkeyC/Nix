@@ -87,7 +87,7 @@ nixpkgs 里没有，或者 nixpkgs 的版本不能用的软件，在本仓库里
 | [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager) | 0.6.1 | 纯 Rust 开源下载管理器（多线程 HTTP、视频与 BT 下载、浏览器扩展接入） | nixpkgs 没有；直接打包上游 Linux deb 并注入图形/桌面运行时库 RUNPATH |
 | [VIVE Hub](https://github.com/ViveRoboticsSoftware/vivehub-linux) | 1.0.3 | VIVE Ultimate Tracker 的配对和建图工具，带姿态 SDK | nixpkgs 没有；上游只有闭源预编译包 |
 | [TrueGear Player](https://truegear.cn/linuxDownload) | 1.25 | 触介体感服控制面板、BLE 守护进程与效果编辑器 | nixpkgs 没有；上游只提供闭源预编译包（.NET 单文件），放进 FHS 环境运行 |
-| [Venture](https://github.com/Villagers654/Venture) | 0.3.2.4 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
+| [Venture](https://github.com/Villagers654/Venture) | 0.3.4.1 | Meta Quest PC VR 模拟器（OpenXR） | nixpkgs 没有；直接打包上游 Linux 预编译包并注入 DT_RPATH，避免沙箱隔离 SteamVR IPC |
 | [waydroid-nvidia](https://github.com/Shiro836/waydroid-nvidia) | 0.4.0 | NVIDIA 显卡硬件加速的 Waydroid（Rust `nvidia-prolapse` 驱动栈 + 配套 Android vendor 镜像） | nixpkgs 没有；社区 flake 停在 v0.2.0 不支持 620+ 驱动，这里打包上游 v0.4.0 并配离线 ARM 转译工具 `waydroid-arm-setup` |
 
 打包文件在 `nixos/packages/` 和 `nixos/vr/packages/`。以前存档的 ALVR、Monado、WiVRn 配置已删除，需要时从提交 `4f5a0fb` 找回。

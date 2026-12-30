@@ -62,7 +62,7 @@
 
 let
   pname = "venture";
-  version = "0.3.2.4";
+  version = "0.3.4.1";
 
   runtimeLibs = [
     stdenv.cc.cc.lib
@@ -105,7 +105,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/Villagers654/Venture/releases/download/v${version}/Venture-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-0zZCHCIvjlvb+XwaQwKVADsUMCqT4hAn9Fu1RkrHUnA=";
+    hash = "sha256-KJ7RL363eaWRZjlToY3uJb9inCbxjIL+OByxQO5ZEMw=";
   };
 
   nativeBuildInputs = [ patchelf makeWrapper ];

@@ -62,7 +62,8 @@
 
 let
   pname = "venture";
-  version = "0.3.4.1";
+  # fork 构建：xkeyC/Venture（上游 v0.3.4.1 + 本地账户 identity/entitlement stubs）。
+  version = "0.3.4.1-local1";
 
   runtimeLibs = [
     stdenv.cc.cc.lib
@@ -104,8 +105,9 @@ stdenv.mkDerivation {
   inherit pname version;
 
   src = fetchurl {
-    url = "https://github.com/Villagers654/Venture/releases/download/v${version}/Venture-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-KJ7RL363eaWRZjlToY3uJb9inCbxjIL+OByxQO5ZEMw=";
+    # CI 产物资产名不带 local1 后缀（release tag 带）。
+    url = "https://github.com/xkeyC/Venture/releases/download/v0.3.4.1-local1/Venture-0.3.4.1-linux-x86_64.tar.gz";
+    hash = "sha256-ntbBf2VN02/sWc9iAalgka5lRZ+6vNUaghXaaajr/OA=";
   };
 
   nativeBuildInputs = [ patchelf makeWrapper ];
